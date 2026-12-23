@@ -1,39 +1,101 @@
-import { clamp, TAU, W, H } from '../js/core/util.js';
+import { Layer } from '../js/core/layer.js';
+import { patches } from '../js/core/textures.js';
+import { clamp, ramp, TAU, W, H } from '../js/core/util.js';
 
 const BIG = 5000;
 
-// 大膜在最下面，貼紙疊在上面；由上往下撕
-const ITEMS = [
-  [
-    { x: 330, y: 60, w: 300, h: 600, r: 36, kind: 'film' },
-    { x: 380, y: 470, w: 200, h: 120, r: 12, kind: 'label', color: '#FFCF33' },
-    { x: 372, y: 110, w: 110, h: 110, r: 55, kind: 'label', color: '#F2789F' },
-  ],
-  [
-    { x: 150, y: 120, w: 660, h: 400, r: 12, kind: 'film' },
-    { x: 180, y: 150, w: 170, h: 230, r: 12, kind: 'label', color: '#5CC3E8' },
-    { x: 640, y: 380, w: 140, h: 110, r: 12, kind: 'label', color: '#E8533F' },
-    { x: 470, y: 160, w: 120, h: 120, r: 60, kind: 'label', color: '#FFCF33' },
-  ],
-  [
-    { x: 300, y: 50, w: 360, h: 620, r: 24, kind: 'film' },
-    { x: 340, y: 100, w: 170, h: 230, r: 12, kind: 'label', color: '#B7D968' },
-    { x: 510, y: 380, w: 110, h: 110, r: 55, kind: 'label', color: '#E8533F' },
-    { x: 340, y: 520, w: 150, h: 100, r: 12, kind: 'label', color: '#FFCF33' },
-  ],
+// 每個商品要貼膜的範圍（對應 assets/peel/item-N.svg）
+const FACES = {
+  1: { x: 330, y: 60, w: 300, h: 600, r: 36 },
+  2: { x: 150, y: 120, w: 660, h: 400, r: 12 },
+  3: { x: 300, y: 50, w: 360, h: 620, r: 24 },
+  4: { x: 150, y: 100, w: 660, h: 440, r: 20 },
+  5: { x: 280, y: 60, w: 400, h: 590, r: 20 },
+  6: { x: 330, y: 210, w: 300, h: 300, r: 70 },
+};
+// strips：膜被裁成幾條；glue：撕完貼紙會留殘膠，要再擦掉
+const LEVELS = [
+  { art: 1, labels: 1, strips: 1 },
+  { art: 2, labels: 3, strips: 1 },
+  { art: 3, labels: 4, strips: 1 },
+  { art: 4, labels: 5, strips: 1, glue: 0.3 },
+  { art: 5, labels: 6, strips: 2, glue: 0.26 },
+  { art: 6, labels: 5, strips: 3, glue: 0.2 },
+  { art: 2, labels: 8, strips: 3, glue: 0.2 },
+  { art: 1, labels: 8, strips: 4, glue: 0.17 },
+  { art: 3, labels: 11, strips: 5, glue: 0.14 },
+  { art: 5, labels: 14, strips: 6, glue: 0.11 },
 ];
+const COLORS = ['#FFCF33', '#F2789F', '#5CC3E8', '#E8533F', '#B7D968'];
 
-export const needs = (lv) => ({ assets: [`peel/item-${lv + 1}.svg`], tools: ['hand'] });
+export const needs = (lv) => ({
+  assets: [`peel/item-${LEVELS[lv].art}.svg`],
+  tools: ['hand', ...(LEVELS[lv].glue ? ['towel'] : [])],
+});
+
+function build(level, r) {
+  const { art, labels, strips } = LEVELS[level];
+  const f = FACES[art];
+  const out = [];
+  // 膜沿長邊切成幾條，只有最外側的角是圓的
+  const tall = f.h >= f.w;
+  for (let i = 0; i < strips; i++) {
+    const a = i === 0 ? f.r : 0;
+    const b = i === strips - 1 ? f.r : 0;
+    out.push(tall
+      ? { x: f.x, y: f.y + (f.h / strips) * i, w: f.w, h: f.h / strips, r: [a, a, b, b], kind: 'film' }
+      : { x: f.x + (f.w / strips) * i, y: f.y, w: f.w / strips, h: f.h, r: [a, b, b, a], kind: 'film' });
+  }
+  const pad = Math.max(16, f.r * 0.4);
+  const placed = [];
+  let size = Math.min(190, Math.sqrt((f.w * f.h * 0.3) / labels) * 1.15);
+  for (let tries = 0; placed.length < labels && tries < 6000; tries++) {
+    if (tries % 400 === 399) size *= 0.9;
+    const round = r() < 0.35;
+    const w = round ? size * 0.8 : size * r.range(0.85, 1.25);
+    const h = round ? w : size * r.range(0.6, 0.95);
+    if (w > f.w - pad * 2 || h > f.h - pad * 2) continue;
+    const x = r.range(f.x + pad, f.x + f.w - pad - w);
+    const y = r.range(f.y + pad, f.y + f.h - pad - h);
+    if (placed.some((q) => x < q.x + q.w + 10 && q.x < x + w + 10 && y < q.y + q.h + 10 && q.y < y + h + 10)) continue;
+    placed.push({ x, y, w, h, r: round ? w / 2 : 10, round, kind: 'label', color: COLORS[placed.length % COLORS.length] });
+  }
+  return [...out, ...placed];
+}
 
 export default function peel(ctx) {
-  const list = ITEMS[ctx.level].map((f) => ({ ...f, area: f.w * f.h, depth: 0, corner: null, gone: 0 }));
+  const { art, glue: glueForce } = LEVELS[ctx.level];
+  // 進度用邊長算，不然小貼紙幾乎不會動到進度條
+  const list = build(ctx.level, ctx.rand).map((f) => ({ ...f, area: Math.sqrt(f.w * f.h), depth: 0, corner: null, gone: 0 }));
   const area = list.reduce((s, f) => s + f.area, 0);
+  const marks = list.filter((f) => f.kind === 'label');
+  const glue = glueForce ? new Layer({
+    cell: 8,
+    paint(g) {
+      for (const f of marks) {
+        g.save();
+        g.beginPath();
+        g.roundRect(f.x, f.y, f.w, f.h, f.r);
+        g.clip();
+        g.fillStyle = 'rgba(226,214,178,.62)';
+        g.fillRect(f.x, f.y, f.w, f.h);
+        patches(g, ctx.rand, { n: 14, lo: 6, hi: 15, colors: ['#B8A878', '#D8CCA0', '#9A8C62'], alpha: 0.75, edge: null, box: [f.x, f.y, f.x + f.w, f.y + f.h] });
+        g.restore();
+      }
+    },
+  }) : null;
+  let wiping = false;
+  let settle = 0;
+  if (glue) {
+    ctx.setSteps([{ label: '撕乾淨', icon: 'hand' }, { label: '擦殘膠', icon: 'towel' }]);
+    ctx.setStep(0);
+  }
   let held = null;
   let hint = 0;
   let clock = 0;
   ctx.say('從角落按住，往對面慢慢撕。先撕貼紙，再撕大張的膜。');
 
-  const inside = (f, x, y) => x > f.x - 14 && x < f.x + f.w + 14 && y > f.y - 14 && y < f.y + f.h + 14;
+  const inside = (f, x, y) => x > f.x - 10 && x < f.x + f.w + 10 && y > f.y - 10 && y < f.y + f.h + 10;
   function setCorner(f, x, y) {
     const left = x < f.x + f.w / 2;
     const top = y < f.y + f.h / 2;
@@ -48,11 +110,37 @@ export default function peel(ctx) {
     ctx.setProgress(list.reduce((s, f) => s + f.area * (f.gone ? 1 : clamp(f.depth / (f.len || 1)) * 0.95), 0) / area);
   }
 
+  function peeled() {
+    if (!glue) { setTimeout(() => ctx.finish(), 450); return; }
+    wiping = true;
+    ctx.audio.step();
+    ctx.setStep(1);
+    ctx.setProgress(0);
+    ctx.say('貼紙留下黏黏的殘膠，用布來回擦掉。');
+  }
+  function wipe(dt, p) {
+    if (settle > 0) {
+      settle -= dt;
+      glue.settle(clamp(dt * 9), 'erase');
+      if (settle <= 0) { glue.set(false); ctx.finish(); }
+      return;
+    }
+    if (!p.down) return;
+    let n = 0;
+    for (const s of p.segs) n += glue.stroke(...s, ctx.brush(ramp(ctx.level, 44, 28)), 1 - (1 - glueForce) ** (dt * 60));
+    ctx.audio.loop('wipe', clamp(p.speed / 900) * (n > 0.05 ? 1 : 0.35));
+    if (n > 1 && Math.random() < 0.3) ctx.fx.sparkle(p.x, p.y, 1, 24);
+    const done = glue.progress() / 0.95;
+    ctx.setProgress(done);
+    if (done >= 1) settle = 0.5;
+  }
+
   return {
-    state: list,
-    cursor: 'hand',
+    get state() { return { list, wiping }; },
+    get cursor() { return wiping ? 'towel' : 'hand'; },
     hint() { hint = 1.8; },
     down(p) {
+      if (wiping) return;
       const f = [...list].reverse().find((q) => !q.gone && inside(q, p.x, p.y));
       if (!f) return;
       if (!f.corner) {
@@ -79,18 +167,21 @@ export default function peel(ctx) {
         ctx.audio.pluck();
         ctx.fx.sparkle(f.x + f.w / 2, f.y + f.h / 2, 10, Math.min(f.w, f.h) / 2);
         refresh();
-        if (list.every((q) => q.gone)) setTimeout(() => ctx.finish(), 450);
+        if (list.every((q) => q.gone)) peeled();
       }
     },
     up() { held = null; },
-    update(dt) {
+    update(dt, p) {
       clock += dt;
+      if (wiping) wipe(dt, p);
       hint = Math.max(0, hint - dt);
       for (const f of list) if (f.gone) f.gone = Math.min(1, f.gone + dt * 1.7);
     },
     draw(g) {
-      g.drawImage(ctx.img(`peel/item-${ctx.level + 1}.svg`), 0, 0, W, H);
+      g.drawImage(ctx.img(`peel/item-${art}.svg`), 0, 0, W, H);
+      if (glue) glue.draw(g);
       for (const f of list) if (f.gone < 1) sheet(g, f);
+      if (hint > 0 && wiping) glue.drawHint(g, 'erase', Math.abs(Math.sin(hint * 5)));
       if (hint > 0) {
         g.save();
         g.globalAlpha = Math.abs(Math.sin(hint * 5));
@@ -119,7 +210,7 @@ export default function peel(ctx) {
     if (!f.corner) {
       face(g, f);
       // 翹起來的一角，提示可以從這裡撕
-      const s = Math.min(34, f.r > 40 ? 0 : 34) + Math.sin(clock * 3) * 3;
+      const s = (f.round ? -99 : Math.min(34, f.w * 0.3, f.h * 0.3)) + Math.sin(clock * 3) * 3;
       if (s > 10) {
         const x = f.x + f.w;
         const y = f.y;
@@ -231,7 +322,7 @@ export default function peel(ctx) {
       g.fillStyle = 'rgba(255,255,255,.95)';
       const cx = f.x + f.w / 2;
       const cy = f.y + f.h / 2;
-      if (f.r > 40) {
+      if (f.round) {
         g.beginPath();
         for (let i = 0; i < 10; i++) {
           const a = (i / 10) * TAU - Math.PI / 2;

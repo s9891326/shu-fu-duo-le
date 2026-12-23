@@ -1,4 +1,5 @@
 import { CATEGORIES, GAMES, gameById, gamesIn } from '../games/registry.js';
+import { event, review } from './core/badges.js';
 import { Audio } from './core/audio.js';
 import { Fx } from './core/fx.js';
 import { store } from './core/store.js';
@@ -30,7 +31,10 @@ async function start() {
   const fx = new Fx();
   const images = new Map();
   let game = null;
-  let level = clamp(parseInt(params.get('lv') || '1', 10) - 1 || 0, 0, meta.levels.length - 1);
+  // 沒指定關卡就接著上次還沒過的那一關
+  const firstOpen = meta.levels.findIndex((_, i) => !store.passed(meta.id).includes(i));
+  const asked = parseInt(params.get('lv'), 10);
+  let level = Number.isNaN(asked) ? Math.max(0, firstOpen) : clamp(asked - 1, 0, meta.levels.length - 1);
   let run = 0;
   let finished = false;
   let scale = 1;
@@ -58,6 +62,7 @@ async function start() {
     W, H, audio, fx,
     get level() { return level; },
     img: null,
+    event,
     brush: (r) => (canvas.clientWidth < 560 ? r * 1.35 : r),
     say(t) { if (t !== lastSay) { $('say').textContent = t; lastSay = t; } },
     setProgress(v) {
@@ -90,16 +95,34 @@ async function start() {
       ctx.setProgress(1);
       ctx.say('全部弄好了。');
       audio.done();
+      store.pass(meta.id, level);
+      markLevels();
+      setTimeout(review, 1600);
       for (let i = 0; i < 14; i++) setTimeout(() => fx.sparkle(W / 2, H / 2, 3, 330), i * 90);
       const mine = run;
       setTimeout(() => {
         if (mine !== run) return;
-        $('finish-next').textContent = `下一關是「${meta.levels[(level + 1) % meta.levels.length]}」，要停在這裡也很好。`;
+        const last = level === meta.levels.length - 1;
+        $('finish-next').textContent = last
+          ? '最難的一關也弄乾淨了，今天可以好好休息。'
+          : `第 ${level + 2} 關是「${meta.levels[level + 1]}」，要停在這裡也很好。`;
+        $('next').textContent = last ? '回第 1 關' : '下一關';
         $('finish').hidden = false;
         $('panel').classList.add('over');
       }, 1500);
     },
   };
+
+  function markLevels() {
+    const passed = store.passed(meta.id);
+    $('level-name').textContent = `第 ${level + 1} 關　${meta.levels[level]}`;
+    [...$('levels').children].forEach((b, i) => {
+      const done = passed.includes(i);
+      b.setAttribute('aria-pressed', String(i === level));
+      b.classList.toggle('done', done);
+      b.setAttribute('aria-label', `第 ${i + 1} 關 ${meta.levels[i]}${done ? '，已完成' : ''}`);
+    });
+  }
 
   const cursors = new Map();
   async function load(lv) {
@@ -115,7 +138,7 @@ async function start() {
     $('loading').hidden = false;
     $('loading').textContent = '準備中';
     ctx.setProgress(0);
-    [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lv)));
+    markLevels();
     history.replaceState(null, '', `?g=${meta.id}&lv=${lv + 1}`);
     fit();
     try {
@@ -216,11 +239,19 @@ async function start() {
   $('restart').addEventListener('click', () => load(level));
   $('again').addEventListener('click', () => load(level));
   $('next').addEventListener('click', () => load((level + 1) % meta.levels.length));
-  $('hint').addEventListener('click', () => { if (!finished) game?.hint?.(); });
+  $('hint').addEventListener('click', () => {
+    if (finished) return;
+    game?.hint?.();
+    event('hint');
+  });
+  // 過關後選擇回大廳也值得一枚成就
+  document.querySelector('.bar-home').addEventListener('click', () => { if (finished) store.happen('stop'); });
+  review();
   $('levels').replaceChildren(...meta.levels.map((name, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = name;
+    b.textContent = i + 1;
+    b.title = name;
     b.addEventListener('click', () => load(i));
     return b;
   }));

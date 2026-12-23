@@ -1,4 +1,6 @@
 import { CATEGORIES, GAMES, gameById, searchGames } from '../games/registry.js';
+import { BADGES } from '../games/badges.js';
+import { event, review } from './core/badges.js';
 import { Layer } from './core/layer.js';
 import { store } from './core/store.js';
 import { mud } from './core/textures.js';
@@ -72,8 +74,11 @@ function renderCats() {
 
 renderCats();
 render();
+review();
+showCount();
+function showCount() { $('badge-count').textContent = `${store.badges.length} / ${BADGES.length}`; }
 window.addEventListener('hashchange', render);
-window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) { render(); review(); showCount(); } });
 $('q').addEventListener('input', render);
 $('search').addEventListener('submit', (e) => e.preventDefault());
 $('lucky').addEventListener('click', (e) => {
@@ -133,6 +138,8 @@ function fade() {
   sign.classList.add('clean');
   $('sign-text').textContent = '乾淨了，舒服多了。挑一款來玩吧。';
   $('mascot').src = 'assets/ui/mascot-happy.svg';
+  event('sign');
+  showCount();
 }
 canvas.addEventListener('pointermove', wipe);
 canvas.addEventListener('pointerdown', (e) => { last = null; wipe(e); });

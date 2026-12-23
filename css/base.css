@@ -70,3 +70,56 @@ button.primary:hover { background: #FFDD66; }
   .game strong { font-size: 18px; }
   .game span { font-size: 13px; }
 }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  color: #fff;
+  background: var(--scour);
+  border-bottom: 5px solid var(--ink);
+}
+.bar h1 { flex: 1; min-width: 0; font-size: 26px; line-height: 1.2; color: var(--sponge); }
+.bar-home { display: flex; align-items: center; gap: 8px; min-height: 44px; font: 17px var(--display); text-decoration: none; }
+.bar-home:hover { text-decoration: underline; }
+.bar-tools { display: flex; gap: 8px; }
+
+.medal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  background: var(--sponge);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+}
+.medal img { width: 72%; height: 72%; object-fit: contain; }
+.medal.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+#toast {
+  position: fixed;
+  z-index: 10;
+  top: 6px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 6px 18px 6px 10px;
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 10px;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -110%);
+  transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+}
+#toast.show { visibility: visible; opacity: 1; transform: translate(-50%, 0); }
+#toast strong { display: block; font-size: 19px; line-height: 1.3; }
+#toast div > span { font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

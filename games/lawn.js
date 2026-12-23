@@ -1,17 +1,32 @@
 import { Layer } from '../js/core/layer.js';
-import { grass } from '../js/core/textures.js';
-import { clamp, makeCanvas, W, H } from '../js/core/util.js';
+import { grass, weeds } from '../js/core/textures.js';
+import { clamp, makeCanvas, ramp, rampInt, W, H } from '../js/core/util.js';
 
 const ENOUGH = 0.95;
-const R = 44;
+// 第 4 關起有雜草叢要多割幾次；割草機愈來愈窄，院子愈來愈複雜
+const ART = [1, 2, 3, 4, 5, 6, 1, 3, 4, 6];
+const FROM_WEEDS = 3;
 
 export const needs = (lv) => ({
-  assets: [`lawn/bg-${lv + 1}.svg`, `lawn/area-${lv + 1}.svg`, 'lawn/mower.svg'],
+  assets: [`lawn/bg-${ART[lv]}.svg`, `lawn/area-${ART[lv]}.svg`, 'lawn/mower.svg'],
 });
 
 export default function lawn(ctx) {
-  const area = ctx.img(`lawn/area-${ctx.level + 1}.svg`);
-  const tall = new Layer({ mask: area, paint: (g) => grass(g, ctx.rand) });
+  const lv = ctx.level;
+  const r = ctx.rand;
+  const R = ramp(lv, 56, 26);
+  const area = ctx.img(`lawn/area-${ART[lv]}.svg`);
+  const tall = new Layer({ mask: area, paint: (g) => grass(g, r) });
+  const wild = lv >= FROM_WEEDS ? new Layer({
+    mask: area,
+    paint: (g) => weeds(g, r, Array.from({ length: rampInt(lv, 4, 44) }, () => [r.range(90, 870), r.range(80, 650), r.range(40, ramp(lv, 60, 85))])),
+  }) : null;
+  const layers = wild ? [tall, wild] : [tall];
+  const progress = () => {
+    const sum = layers.reduce((s, l) => s + l.total, 0);
+    return layers.reduce((s, l) => s + l.progress() * l.total, 0) / sum;
+  };
+  const ready = () => layers.every((l) => l.progress() >= ENOUGH);
   // 草痕：往右、往下推是亮的，反方向是深的
   const cut = makeCanvas(W, H);
   const cg = cut.getContext('2d');
@@ -24,20 +39,20 @@ export default function lawn(ctx) {
   let settle = 0;
   let over = false;
   let hint = 0;
-  ctx.say('按住拖著割草機走，走直線會留下漂亮的條紋。');
+  ctx.say(wild ? '深色的雜草叢比較韌，要多推幾次才割得乾淨。' : '按住拖著割草機走，走直線會留下漂亮的條紋。');
 
   function stripe(x0, y0, x1, y1) {
     const light = Math.abs(x1 - x0) > Math.abs(y1 - y0) ? x1 > x0 : y1 > y0;
-    const r = ctx.brush(R);
+    const b = ctx.brush(R);
     cg.strokeStyle = light ? '#97DB6B' : '#6CBB49';
-    cg.lineWidth = r * 1.75;
+    cg.lineWidth = b * 1.75;
     cg.beginPath();
     cg.moveTo(x0, y0);
     cg.lineTo(x1, y1);
     cg.stroke();
     cg.fillStyle = cg.strokeStyle;
     cg.beginPath();
-    cg.arc(x1, y1, r * 0.87, 0, 7);
+    cg.arc(x1, y1, b * 0.87, 0, 7);
     cg.fill();
     sg.globalCompositeOperation = 'copy';
     sg.drawImage(cut, 0, 0);
@@ -52,9 +67,9 @@ export default function lawn(ctx) {
       hint = Math.max(0, hint - dt);
       if (settle > 0) {
         settle -= dt;
-        tall.settle(clamp(dt * 9), 'erase');
+        for (const l of layers) l.settle(clamp(dt * 9), 'erase');
         if (settle <= 0) {
-          tall.set(false);
+          for (const l of layers) l.set(false);
           over = true;
           ctx.finish();
         }
@@ -84,27 +99,29 @@ export default function lawn(ctx) {
       if (d < 3) return;
       const want = Math.atan2(mower.y - y0, mower.x - x0);
       mower.a += Math.atan2(Math.sin(want - mower.a), Math.cos(want - mower.a)) * Math.min(1, dt * 14);
-      const n = tall.stroke(x0, y0, mower.x, mower.y, ctx.brush(R), 0.85);
+      const n = tall.stroke(x0, y0, mower.x, mower.y, ctx.brush(R), 0.85)
+        + (wild ? wild.stroke(x0, y0, mower.x, mower.y, ctx.brush(R), ramp(lv, 0.6, 0.16)) : 0);
       stripe(x0, y0, mower.x, mower.y);
       if (n > 1) {
         ctx.fx.spray(mower.x, mower.y, 3, { kind: 'chip', color: ['#4C9C39', '#62B247', '#97DB6B'], speed: 260, g: 0, r: 6, life: 0.5 });
       }
       trail = [mower.x, mower.y];
-      const done = tall.progress();
-      ctx.setProgress(done / ENOUGH);
-      if (done >= ENOUGH) settle = 0.5;
+      const ok = ready();
+      ctx.setProgress(ok ? 1 : Math.min(0.99, progress() / ENOUGH));
+      if (ok) settle = 0.5;
     },
     draw(g) {
-      g.drawImage(ctx.img(`lawn/bg-${ctx.level + 1}.svg`), 0, 0, W, H);
+      g.drawImage(ctx.img(`lawn/bg-${ART[lv]}.svg`), 0, 0, W, H);
       g.drawImage(shown, 0, 0);
-      tall.draw(g);
-      if (hint > 0 && !over) tall.drawHint(g, 'erase', Math.abs(Math.sin(hint * 5)));
+      for (const l of layers) l.draw(g);
+      if (hint > 0 && !over) for (const l of layers) l.drawHint(g, 'erase', Math.abs(Math.sin(hint * 5)));
       g.save();
       g.translate(mower.x, mower.y);
       g.rotate(mower.a);
       // 朝左開的時候翻面，陰影才不會跑到上面
       if (Math.cos(mower.a) < 0) g.scale(1, -1);
-      g.drawImage(ctx.img('lawn/mower.svg'), -70, -70, 140, 140);
+      const m = 140 * (R / 46);
+      g.drawImage(ctx.img('lawn/mower.svg'), -m / 2, -m / 2, m, m);
       g.restore();
     },
   };

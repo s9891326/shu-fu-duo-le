@@ -1,30 +1,38 @@
-import { clamp, TAU, W, H } from '../js/core/util.js';
+import { clamp, ramp, rampInt, TAU, W, H } from '../js/core/util.js';
 
-const COUNT = [14, 18, 22];
+// 第 4 關起拉太快會滑掉，之後愈來愈多、愈小、愈要慢慢來
+const ART = [1, 2, 3, 4, 5, 1, 2, 3, 5, 4];
+const FROM_SLIP = 3;
 
-export const needs = (lv) => ({ assets: [`pores/face-${lv + 1}.svg`], tools: ['tweezers'] });
+export const needs = (lv) => ({ assets: [`pores/face-${ART[lv]}.svg`], tools: ['tweezers'] });
 
 export default function pores(ctx) {
   const r = ctx.rand;
+  const lv = ctx.level;
+  const count = rampInt(lv, 8, 34);
+  const limit = lv >= FROM_SLIP ? ramp(lv, 3000, 1100) : Infinity;
+  const reach = ramp(lv, 44, 26);
   const list = [];
   let tries = 0;
-  while (list.length < COUNT[ctx.level] && tries++ < 4000) {
+  while (list.length < count && tries++ < 4000) {
     const a = r() * TAU;
     const d = Math.sqrt(r());
     const x = 480 + Math.cos(a) * d * 205;
     const y = 385 + Math.sin(a) * d * 150;
-    if (y > 500 || list.some((q) => Math.hypot(q.x - x, q.y - y) < 48)) continue;
-    list.push({ x, y, len: r.range(55, 150), r: r.range(9, 14), wob: r() * TAU, out: 0, state: 'in', heal: 0 });
+    if (y > 500 || list.some((q) => Math.hypot(q.x - x, q.y - y) < ramp(lv, 62, 40))) continue;
+    list.push({ x, y, len: r.range(ramp(lv, 50, 90), ramp(lv, 110, 200)), r: r.range(ramp(lv, 12, 7), ramp(lv, 16, 11)), wob: r() * TAU, out: 0, state: 'in', heal: 0 });
   }
   const flying = [];
   const tray = [];
   let held = null;
   let hint = 0;
-  ctx.say('夾住黑點，往外拉到底。慢慢拉也可以。');
+  const tip = lv >= FROM_SLIP ? '夾住黑點慢慢往外拉，拉太快會滑掉。' : '夾住黑點，往外拉到底。';
+  ctx.say(tip);
+  let slipped = 0;
 
   const nearest = (p) => {
     let best = null;
-    let bd = ctx.brush(36);
+    let bd = ctx.brush(reach);
     for (const q of list) {
       const d = Math.hypot(q.x - p.x, q.y - p.y);
       if (q.state === 'in' && d < bd) { best = q; bd = d; }
@@ -98,6 +106,18 @@ export default function pores(ctx) {
     },
     up() { if (held) { held.out = 0; held = null; } },
     update(dt, p) {
+      if (held && held.out > 24 && p.speed > limit) {
+        held.out = 0;
+        held = null;
+        slipped = 1.6;
+        ctx.event('slip');
+        ctx.audio.tone({ f: 520, to: 200, t: 0.12, gain: 0.25 });
+        ctx.say('滑掉了，再夾一次，拉慢一點。');
+      }
+      if (slipped > 0) {
+        slipped -= dt;
+        if (slipped <= 0) ctx.say(tip);
+      }
       hint = Math.max(0, hint - dt);
       for (const q of list) if (q.heal) q.heal = Math.max(0, q.heal - dt * 0.45);
       for (let i = flying.length - 1; i >= 0; i--) {
@@ -111,7 +131,7 @@ export default function pores(ctx) {
       this.p = p;
     },
     draw(g) {
-      g.drawImage(ctx.img(`pores/face-${ctx.level + 1}.svg`), 0, 0, W, H);
+      g.drawImage(ctx.img(`pores/face-${ART[lv]}.svg`), 0, 0, W, H);
       for (const q of list) {
         if (q.state === 'in') {
           g.fillStyle = 'rgba(200,80,60,.22)';
@@ -161,7 +181,10 @@ export default function pores(ctx) {
     },
   };
 
-  function slot(i) { return [W / 2 - 231 + (i % 22) * 22, 668]; }
+  function slot(i) {
+    const gap = Math.min(22, 480 / count);
+    return [W / 2 - 240 + gap / 2 + i * gap, 668];
+  }
 
   // 底下的面紙：拔出來的一條一條排好
   function drawTray(g) {
@@ -179,7 +202,7 @@ export default function pores(ctx) {
     g.setLineDash([]);
     for (const q of tray) {
       const [x, y] = slot(q.slot);
-      worm(g, x, y - 8 + q.len * 0.22, x, y - 8, { ...q, r: 6 });
+      worm(g, x, y - 8 + Math.min(34, q.len * 0.22), x, y - 8, { ...q, r: count > 22 ? 4.5 : 6 });
     }
   }
 }

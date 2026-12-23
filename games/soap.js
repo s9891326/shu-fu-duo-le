@@ -1,33 +1,49 @@
-import { TAU, W, H } from '../js/core/util.js';
+import { ramp, TAU, W, H } from '../js/core/util.js';
 
-const C = 40;
-const COLS = 14;
-const ROWS = 11;
-const X0 = 200;
-const Y0 = 160;
 const FLOOR = 600;
-const LAYERS = 3;
-const SETS = [
-  ['#A8E6CF', '#FFF3D1', '#3FA98A'],
-  ['#FFC2A8', '#FFF3D1', '#F2789F'],
-  ['#CDB9EE', '#F4FAFA', '#8A6FCB'],
+// c：方塊邊長；layers：幾層；knife：刀寬；hard：有硬顆粒、要切兩刀的比例
+const LEVELS = [
+  { c: 56, layers: 2, knife: 38, colors: ['#A8E6CF', '#3FA98A'] },
+  { c: 50, layers: 2, knife: 34, colors: ['#FFC2A8', '#F2789F'] },
+  { c: 46, layers: 3, knife: 31, colors: ['#CDB9EE', '#F4FAFA', '#8A6FCB'] },
+  { c: 43, layers: 3, knife: 29, colors: ['#FFF0A0', '#FFFFFF', '#FFCF33'] },
+  { c: 40, layers: 4, knife: 27, colors: ['#BFE6F5', '#FFFFFF', '#5CC3E8', '#2F8FB8'] },
+  { c: 40, layers: 3, knife: 26, hard: 0.15, colors: ['#FFD3DF', '#F2789F', '#C2507A'] },
+  { c: 37, layers: 4, knife: 24, hard: 0.18, colors: ['#CBE3A0', '#FFF3D1', '#8DB85A', '#A8584A'] },
+  { c: 35, layers: 4, knife: 23, hard: 0.22, colors: ['#D9B08C', '#FFF3D1', '#A87448', '#6E4522'] },
+  { c: 32, layers: 5, knife: 21, hard: 0.25, colors: ['#8C86C9', '#5C5AA8', '#F4FAFA', '#3A3F86', '#FFCF33'] },
+  { c: 30, layers: 6, knife: 20, hard: 0.3, colors: ['#F2789F', '#F2A65A', '#FFCF33', '#7CC46A', '#5CC3E8', '#A88BE0'] },
 ];
 
 export const needs = () => ({ assets: ['soap/bg.svg'], tools: ['knife'] });
 
 export default function soap(ctx) {
-  const colors = SETS[ctx.level];
-  const cells = Array.from({ length: COLS * ROWS }, () => ({ depth: 0, wait: 0 }));
+  const { c: C, layers: LAYERS, knife, hard = 0, colors } = LEVELS[ctx.level];
+  const COLS = Math.floor(560 / C);
+  const ROWS = Math.floor(440 / C);
+  const X0 = 480 - (COLS * C) / 2;
+  const Y0 = FLOOR - ROWS * C;
+  const cells = Array.from({ length: COLS * ROWS }, () => ({
+    depth: 0, wait: 0, hits: 0, hard: Array.from({ length: LAYERS }, () => ctx.rand() < hard),
+  }));
   const total = cells.length * LAYERS;
   let left = total;
   const falling = [];
   let hint = 0;
   let sweep = false;
-  ctx.say('刀子從上面劃過去，切好的小方塊會自己掉下來。');
+  let run = 0; // 這一刀不放手切下幾塊
+  ctx.say(hard ? '有顆粒的小塊比較硬，要切兩刀。其他的劃過去就會掉。' : '刀子從上面劃過去，切好的小方塊會自己掉下來。');
 
-  function drop(i, dir = 0) {
+  function drop(i, dir = 0, force = false) {
     const c = cells[i];
     if (c.depth >= LAYERS || c.wait > 0) return false;
+    if (!force && c.hard[c.depth] && !c.hits) {
+      c.hits = 1;
+      c.wait = 0.3;
+      ctx.audio.chip();
+      return false;
+    }
+    c.hits = 0;
     const x = X0 + (i % COLS) * C + C / 2;
     const y = Y0 + Math.floor(i / COLS) * C + C / 2;
     falling.push({
@@ -44,7 +60,7 @@ export default function soap(ctx) {
 
   function slice(x0, y0, x1, y1) {
     const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 10));
-    const r = ctx.brush(27);
+    const r = ctx.brush(knife);
     let cuts = 0;
     for (let s = 0; s <= n; s++) {
       const x = x0 + ((x1 - x0) * s) / n;
@@ -57,6 +73,8 @@ export default function soap(ctx) {
     }
     for (let k = 0; k < Math.min(cuts, 4); k++) ctx.audio.crumble();
     if (cuts) {
+      if (run < 30 && run + cuts >= 30) ctx.event('slice');
+      run += cuts;
       ctx.fx.spray(x1, y1, 3, { kind: 'chip', color: colors, speed: 130, g: 700, r: 4 });
       ctx.setProgress((1 - left / total) / 0.96);
       if (left / total < 0.04) sweep = true;
@@ -69,9 +87,10 @@ export default function soap(ctx) {
     update(dt, p) {
       hint = Math.max(0, hint - dt);
       for (const c of cells) c.wait = Math.max(0, c.wait - dt);
+      if (!p.down) run = 0;
       if (sweep) {
         const i = cells.findIndex((c) => c.depth < LAYERS && c.wait <= 0);
-        if (i >= 0) { drop(i); ctx.audio.crumble(); }
+        if (i >= 0) { drop(i, 0, true); ctx.audio.crumble(); }
         if (!left) { sweep = false; ctx.setProgress(1); setTimeout(() => ctx.finish(), 500); }
       } else if (p.down && left) {
         for (const s of p.segs) slice(...s);
@@ -102,13 +121,14 @@ export default function soap(ctx) {
       g.ellipse(X0 + (COLS * C) / 2, FLOOR + 6, (COLS * C) / 2 + 26, 15, 0, 0, TAU);
       g.fill();
       for (let i = 0; i < cells.length; i++) {
-        const { depth } = cells[i];
+        const { depth, hits, hard: seeds } = cells[i];
         if (depth >= LAYERS) continue;
         // 愈裡面的層愈小愈暗，看得出深度
-        const inset = depth * 3;
+        const inset = Math.min(depth * 1.8, C * 0.13);
         const x = X0 + (i % COLS) * C + inset;
         const y = Y0 + Math.floor(i / COLS) * C + inset;
-        cube(g, x, y, C - inset * 2, colors[depth], depth * 0.09);
+        cube(g, x, y, C - inset * 2, colors[depth], depth * 0.05);
+        if (seeds[depth]) seed(g, x, y, C - inset * 2, hits);
         if (hint > 0) {
           g.globalAlpha = Math.abs(Math.sin(hint * 5)) * 0.7;
           g.strokeStyle = '#F2789F';
@@ -128,15 +148,35 @@ export default function soap(ctx) {
     },
   };
 
+  // 硬顆粒；切過第一刀會出現裂痕
+  function seed(g, x, y, s, cracked) {
+    g.fillStyle = 'rgba(18,52,59,.62)';
+    for (const [a, b] of [[0.3, 0.35], [0.65, 0.3], [0.5, 0.65]]) {
+      g.beginPath();
+      g.arc(x + s * a, y + s * b, s * 0.09, 0, TAU);
+      g.fill();
+    }
+    if (!cracked) return;
+    g.strokeStyle = '#12343B';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(x + s * 0.1, y + s * 0.2);
+    g.lineTo(x + s * 0.45, y + s * 0.45);
+    g.lineTo(x + s * 0.4, y + s * 0.6);
+    g.lineTo(x + s * 0.9, y + s * 0.85);
+    g.stroke();
+  }
+
   function cube(g, x, y, s, color, shade) {
     g.fillStyle = color;
     g.fillRect(x, y, s, s);
     g.fillStyle = 'rgba(255,255,255,.45)';
-    g.fillRect(x, y, s, 5);
-    g.fillRect(x, y, 5, s);
+    const e = s * 0.12;
+    g.fillRect(x, y, s, e);
+    g.fillRect(x, y, e, s);
     g.fillStyle = 'rgba(18,52,59,.14)';
-    g.fillRect(x, y + s - 6, s, 6);
-    g.fillRect(x + s - 6, y, 6, s);
+    g.fillRect(x, y + s - e, s, e);
+    g.fillRect(x + s - e, y, e, s);
     if (shade) {
       g.fillStyle = `rgba(18,52,59,${shade})`;
       g.fillRect(x, y, s, s);

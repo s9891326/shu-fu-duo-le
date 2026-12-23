@@ -35,58 +35,94 @@ function snake(x0, y0, x1, y1, gap, speed, hold = 0) {
   return out;
 }
 const AREAS = {
-  teeth: [130, 180, 830, 550, 22, 40], car: [80, 200, 880, 610, 40, 40], patio: [80, 60, 880, 660, 46, 40],
-  rug: [130, 90, 830, 630, 44, 40], lawn: [5, 10, 955, 715, 60, 40, 10], bubble: [40, 40, 920, 690, 30, 40],
-  soap: [190, 170, 770, 600, 44, 34],
+  teeth: [130, 180, 830, 550, 24, 40], car: [80, 195, 880, 610, 40, 40], patio: [80, 60, 880, 660, 46, 40],
+  rug: [130, 90, 830, 630, 44, 40], lawn: [5, 10, 955, 715, 60, 40, 10], bubble: [30, 25, 930, 700, 30, 40],
+  soap: [190, 150, 770, 600, 44, 34], glue: [150, 60, 810, 680, 40, 36],
 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function play({ until = 101, step = 99 } = {}) {
-  const id = new URLSearchParams(location.search).get('g');
+export async function play({ until = 101, step = 99, limit = 900 } = {}) {
+  const query = new URLSearchParams(location.search);
+  const id = query.get('g');
+  const level = Number(query.get('lv')) - 1;
   const t0 = performance.now();
+  const seconds = () => (performance.now() - t0) / 1000;
   const over = () => !document.getElementById('finish').hidden;
   const halfway = () => pct() >= until && (stepIndex() >= step || step === 99);
-  const stop = () => over() || halfway();
-  const g = window.__game;
+  const stop = () => over() || halfway() || seconds() > limit;
+  const state = () => window.__game.state;
+  // 後面的關卡工具比較小，走得密一點
+  const sweep = async (area) => {
+    const [x0, y0, x1, y1, gap, speed, hold] = AREAS[area];
+    while (!stop()) await drag(snake(x0, y0, x1, y1, gap * (1 - level * 0.045), speed, hold), stop);
+  };
   if (AREAS[id]) {
-    for (let i = 0; i < 40 && !stop(); i++) await drag(snake(...AREAS[id]), stop);
+    await sweep(id);
   } else if (id === 'tiles') {
-    for (const t of g.state) {
-      while (t.turn % 4 && !stop()) {
-        await drag([[112 + (t.x + 0.5) * 184, 84 + (t.y + 0.5) * 184], [112 + (t.x + 0.5) * 184, 84 + (t.y + 0.5) * 184]]);
+    const { list, ox, oy, size, fits } = state();
+    const mid = (x, y) => [ox + (x + 0.5) * size, oy + (y + 0.5) * size];
+    for (const t of list) {
+      if (stop()) break;
+      if (t.x !== t.hx || t.y !== t.hy) {
+        await drag(line(mid(t.x, t.y), mid(t.hx, t.hy), 12), stop);
+        await sleep(300);
+      }
+      while (!fits(t) && !stop()) {
+        await drag([mid(t.x, t.y), mid(t.x, t.y)]);
+        await sleep(200);
       }
     }
   } else if (id === 'frames') {
-    for (const f of g.state) {
-      if (stop()) break;
-      const pts = [];
-      const arm = Math.min(f.w, f.h) * 0.45; // 要抓在畫框裡面；靠近中心時轉得比較慢，所以多轉一些
-      for (let i = 0; i <= 80; i++) {
-        const a = -Math.sign(f.a) * i * 0.03;
-        pts.push([f.x + Math.cos(a) * arm, f.y + Math.sin(a) * arm]);
+    for (const f of state()) {
+      // 像人一樣看著角度轉，接近水平就停住等它卡進去
+      const arm = Math.min(f.w, f.h) * 0.45;
+      while (!f.ok && !stop()) {
+        let a = 0;
+        send('pointerdown', f.x + arm, f.y);
+        for (let i = 0; i < 400 && !f.ok && Math.abs(f.a) > 0.006; i++) {
+          a -= Math.sign(f.a) * (Math.abs(f.a) > 0.14 ? 0.05 : 0.02);
+          send('pointermove', f.x + Math.cos(a) * arm, f.y + Math.sin(a) * arm);
+          await tick();
+        }
+        await sleep(400);
+        send('pointerup', f.x, f.y);
       }
-      await drag(pts, stop);
-      send('pointerup', 0, 0);
     }
   } else if (id === 'books') {
-    for (const row of g.state) {
-      for (let k = 0; k < row.items.length && !stop(); k++) {
-        const b = row.items.find((q) => q.key === k);
-        const x = b.tx + b.px / 2;
-        await drag(line([x, row.y - 40], [row.items[k].tx + 2, row.y - 40], 12), stop);
-        await new Promise((r) => setTimeout(r, 250));
+    const rows = state();
+    const slot = rows[0].items[0].px;
+    const put = async (b, from, to, k) => {
+      await drag(line([b.tx + slot / 2, from.y - 40], [110 + (k + 0.5) * slot, to.y - 40], 14), stop);
+      await sleep(260);
+    };
+    const n = rows[0].items.length;
+    for (let r = 0; r < rows.length; r++) {
+      for (let k = 0; k < n && !stop(); k++) {
+        const from = rows.find((row) => row.items.some((b) => b.group === r && b.key === k));
+        const b = from.items.find((q) => q.group === r && q.key === k);
+        // 目標層滿了就先把一本不屬於這裡的搬走
+        if (from !== rows[r] && rows[r].items.length >= n + 2) {
+          const spare = rows[r].items.findLast((q) => q.group !== r);
+          const room = rows.find((row) => row !== rows[r] && row.items.length < n + 2);
+          await put(spare, rows[r], room, room.items.length);
+        }
+        await put(b, from, rows[r], k);
       }
     }
   } else if (id === 'pores') {
-    for (const q of g.state) {
+    for (const q of state()) {
       if (stop()) break;
-      await drag(line([q.x, q.y], [q.x + 40, q.y - 190], 16), stop);
+      while (q.state === 'in' && !stop()) {
+        await drag(line([q.x, q.y], [q.x + 50, q.y - q.len - 40], 34), stop);
+        await sleep(120);
+      }
     }
   } else if (id === 'peel') {
-    for (const f of [...g.state].reverse()) {
-      if (stop()) break;
-      await drag(line([f.x + f.w - 6, f.y + 6], [f.x, f.y + f.h], 50), stop);
+    for (const f of [...state().list].reverse()) {
+      while (!f.gone && !stop()) await drag(line([f.x + f.w - 5, f.y + 5], [f.x, f.y + f.h], 40), stop);
     }
+    if (state().wiping) await sweep('glue');
   }
-  for (let i = 0; i < 40 && !stop(); i++) await new Promise((r) => setTimeout(r, 100));
-  return { id, passed: over(), progress: pct(), step: stepIndex(), seconds: +((performance.now() - t0) / 1000).toFixed(1) };
+  for (let i = 0; i < 40 && !stop(); i++) await sleep(100);
+  return { id, level: level + 1, passed: over(), progress: pct(), step: stepIndex(), seconds: Math.round(seconds()) };
 }

@@ -11,6 +11,8 @@
 | 剝一剝 | 泡泡紙、撕保護膜、拔粉刺 |
 | 切一切 | 割草、切肥皂 |
 
+每款 10 關，愈後面愈難，全部關卡一開始就能選。另外有 30 枚成就可以慢慢收集。
+
 沒有計時、扣分或排名。清到差不多乾淨就會自動收尾，找不到剩下的地方可以按「哪裡還沒好？」。
 
 這是紓壓用的小遊戲，不能代替治療。
@@ -31,11 +33,11 @@ npm start
    - `needs(level)`：回傳這一關要用到的 `assets` 和 `tools` 圖檔
    - `default function (ctx)`：回傳 `{ draw, update, down, move, up, hint, cursor }`，用不到的可以省略
 2. 放一張 400×300 的縮圖 `assets/thumbs/<id>.svg`
-3. 在 `games/registry.js` 的 `GAMES` 加一筆，指定分類 `cat`
+3. 在 `games/registry.js` 的 `GAMES` 加一筆，指定分類 `cat`、10 個關卡名稱 `levels` 和全破成就名稱 `badge`
 
 大廳的分類、數量和搜尋會自己更新。要開新分類，就在同一個檔案的 `CATEGORIES` 加一筆；還沒有遊戲的分類不會顯示。
 
-一步一步洗乾淨的遊戲，可以直接用 `js/core/cleaner.js`，參考 `games/patio.js`，大約 30 行就能做一款。
+一步一步洗乾淨的遊戲，可以直接用 `js/core/cleaner.js`，參考 `games/patio.js`。
 
 ## 測試
 
@@ -43,7 +45,13 @@ npm start
 npm test
 ```
 
-檢查遊戲清單、程式檔和素材有沒有對上。`tests/autoplay.js` 可以在瀏覽器裡自動把一關玩完，用法寫在檔案開頭。
+檢查遊戲清單、程式檔、素材和成就有沒有對上。
+
+```
+npm run play-all
+```
+
+用無頭 Chrome 把 120 關真的玩過一遍，並印出每關的遊戲時間，用來檢查難度曲線。新遊戲要在 `tests/autoplay.js` 加上玩法。
 
 ## 文件
 

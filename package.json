@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node tests/registry.test.js",
+    "play-all": "node tests/play-all.mjs",
     "start": "npx --yes http-server . -p 8137 -c-1"
   }
 }

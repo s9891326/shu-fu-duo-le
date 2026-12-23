@@ -68,6 +68,19 @@
   border-radius: 10px;
 }
 .lucky:hover { background: #FF97B8; }
+.to-badges {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px;
+  font-size: 19px;
+  text-decoration: none;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+.to-badges:hover { background: #FFF3D1; }
 
 .search { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
 .search label { font: 19px var(--display); background: var(--tile); }
@@ -102,7 +115,9 @@ footer p + p { margin-top: 6px; font-size: 14px; color: #C9DADB; }
   .sign p { max-width: 60%; font-size: 18px; text-wrap: balance; }
   .sign img { right: 4px; width: 148px; height: 148px; }
   .wall { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 16px 12px 40px; }
-  .cats { position: static; }
+  .cats { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cats ul { grid-column: 1 / -1; }
+  .lucky, .to-badges { margin-top: 0; padding: 10px 6px; }
   .cats ul { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; background: var(--grout); }
   .cats li { grid-column: span 2; background: #fff; }
   .cats li:nth-child(-n + 2) { grid-column: span 3; }

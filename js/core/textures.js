@@ -166,3 +166,52 @@ export function grass(g, r, { base = '#3F8A32', blades = ['#2F7328', '#4C9C39', 
     g.fill();
   }
 }
+
+// 一塊一塊的頑固污漬（硬泥、油漬、口香糖、菜渣、雜草底），points 可指定位置
+export function patches(g, r, { n, lo, hi, colors, alpha = 0.95, edge = 'rgba(18,52,59,.45)', shine = 0.3, points = null, box = [0, 0, W, H] }) {
+  for (let i = 0; i < n; i++) {
+    const [x, y] = points ? r.pick(points) : [r.range(box[0], box[2]), r.range(box[1], box[3])];
+    const s = r.range(lo, hi);
+    g.globalAlpha = alpha;
+    g.fillStyle = r.pick(colors);
+    blob(g, x, y, s, r);
+    g.fill();
+    if (edge) {
+      g.strokeStyle = edge;
+      g.lineWidth = Math.max(1.5, s * 0.1);
+      g.stroke();
+    }
+    g.globalAlpha = shine;
+    g.fillStyle = '#fff';
+    g.beginPath();
+    g.ellipse(x - s * 0.3, y - s * 0.35, s * 0.28, s * 0.14, -0.6, 0, TAU);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+export function weeds(g, r, spots) {
+  g.lineCap = 'round';
+  for (const [cx, cy, size] of spots) {
+    for (let i = 0; i < 110; i++) {
+      const a = r() * TAU;
+      const d = Math.sqrt(r()) * size;
+      const x = cx + Math.cos(a) * d;
+      const y = cy + Math.sin(a) * d;
+      const h = r.range(18, 40);
+      g.strokeStyle = r.pick(['#1E5A22', '#2B6B25', '#5B7A1E', '#174A1E']);
+      g.lineWidth = r.range(4, 7);
+      g.beginPath();
+      g.moveTo(x, y + 6);
+      g.quadraticCurveTo(x + r.range(-6, 6), y - h * 0.5, x + r.range(-18, 18), y - h);
+      g.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      const a = r() * TAU;
+      g.fillStyle = r.pick(['#B58BE0', '#F2B632']);
+      g.beginPath();
+      g.arc(cx + Math.cos(a) * size * 0.6, cy + Math.sin(a) * size * 0.6 - 14, 6, 0, TAU);
+      g.fill();
+    }
+  }
+}

@@ -1,0 +1,46 @@
+// 成就清單。每款遊戲的「十關全過」和每個分類的成就由 registry.js 自動產生，
+// 新增遊戲時只要在 registry 填 badge（成就名稱）就會多一枚。
+// 原則：只獎勵玩過、試過、甚至是停下來；不做連續天數、限時、次數累積到爆的條件。
+import { CATEGORIES, GAMES, gamesIn } from './registry.js';
+
+const cleared = (s, id) => (s.passed[id] || []).length;
+const sum = (s) => GAMES.reduce((n, g) => n + cleared(s, g.id), 0);
+const ALL = GAMES.reduce((n, g) => n + g.levels.length, 0);
+const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落' };
+
+const milestone = (id, name, n, icon) => ({
+  id, name, icon, group: '一步一步', how: n === 1 ? '過第一關' : `累積過 ${n} 關`,
+  progress: (s) => [Math.min(sum(s), n), n],
+});
+const moment = (id, name, how, icon) => ({
+  id, name, how, icon, group: '特別時刻', progress: (s) => [s.events.includes(id) ? 1 : 0, 1],
+});
+
+export const BADGES = [
+  milestone('first', '舒服的第一步', 1, 'ui/mascot.svg'),
+  milestone('ten', '越弄越順', 10, 'tools/brush.svg'),
+  milestone('thirty', '手感來了', 30, 'tools/hand.svg'),
+  milestone('half', '剛好一半', Math.round(ALL / 2), 'tools/towel.svg'),
+  milestone('everything', '全部都舒服了', ALL, 'ui/mascot-happy.svg'),
+  {
+    id: 'sampler', name: '每一款都摸過', how: '每款遊戲都至少過一關', icon: 'ui/favicon.svg', group: '一步一步',
+    progress: (s) => [GAMES.filter((g) => cleared(s, g.id)).length, GAMES.length],
+  },
+  ...CATEGORIES.filter((c) => gamesIn(c.id).length).map((c) => ({
+    id: `cat-${c.id}`, name: CAT_NAMES[c.id] || `${c.name}都試過`, how: `「${c.name}」裡每款都至少過一關`,
+    icon: c.icon.replace('assets/', ''), group: '一步一步',
+    progress: (s) => [gamesIn(c.id).filter((g) => cleared(s, g.id)).length, gamesIn(c.id).length],
+  })),
+  ...GAMES.map((g) => ({
+    id: `master-${g.id}`, name: g.badge, how: `${g.name}十關全過`, icon: `thumbs/${g.id}.svg`, photo: true, group: '拿手絕活',
+    progress: (s) => [cleared(s, g.id), g.levels.length],
+  })),
+  moment('sign', '招牌亮了', '把遊戲區的招牌擦乾淨', 'tools/squeegee.svg'),
+  moment('stop', '今天先這樣', '過關之後回遊戲區，不急著玩下一關', 'ui/mascot.svg'),
+  moment('hint', '問一下沒關係', '按一次「哪裡還沒好？」', 'tools/waterjet.svg'),
+  moment('slip', '太心急了', '拔粉刺時拉太快，滑掉一次', 'tools/tweezers.svg'),
+  moment('oops', '按錯也沒事', '泡泡紙按到還沒輪到的顏色', 'thumbs/bubble.svg'),
+  moment('slide', '一滑到底', '不放手，一口氣按破 20 顆泡泡', 'tools/hand.svg'),
+  moment('slice', '一刀兩斷', '不放手，一口氣切下 30 塊肥皂', 'tools/knife.svg'),
+  moment('upside', '天翻地覆', '把上下顛倒的畫轉正', 'frames/pic-2.svg'),
+];
