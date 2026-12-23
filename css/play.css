@@ -51,6 +51,7 @@
 .level-name { margin-top: 12px; font: 18px/1.3 var(--display); }
 .levels { display: grid; grid-template-columns: repeat(10, minmax(0, 52px)); gap: 6px; margin-top: 6px; }
 .levels button { padding: 0; font-size: 18px; border-width: 2px; }
+.levels.named { grid-template-columns: repeat(3, minmax(0, 160px)); }
 .levels button.done { background: #CDEBD9; }
 .levels button[aria-pressed='true'] { color: #fff; background: var(--ink); }
 
@@ -71,6 +72,7 @@
   .status button { font-size: 15px; padding: 4px 10px; }
   .steps { gap: 4px; }
   .levels { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .levels.named { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .steps li { font-size: 15px; padding: 2px 6px 2px 2px; gap: 3px; }
   .steps li img { width: 26px; height: 26px; }
   .more .shelf { grid-template-columns: 1fr 1fr; }
@@ -85,6 +87,7 @@
   .panel { margin: 0; align-self: start; }
   .status { flex-direction: column; align-items: flex-start; }
   .levels { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .levels.named { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

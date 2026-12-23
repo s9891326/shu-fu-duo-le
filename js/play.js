@@ -26,6 +26,8 @@ async function start() {
   $('name').textContent = meta.name;
   if (meta.hint) $('hint').textContent = meta.hint;
   store.visit(meta.id);
+  // named：關卡就是難度，直接顯示名稱（簡單、中級、困難），不編號
+  const title = (i) => (meta.named ? meta.levels[i] : `第 ${i + 1} 關　${meta.levels[i]}`);
 
   const canvas = $('canvas');
   const g = canvas.getContext('2d');
@@ -69,6 +71,8 @@ async function start() {
 
   const ctx = {
     W, H, audio, fx, keys: new Set(),
+    get narrow() { return narrow; },
+    best: (score) => store.best(meta.id, level, score),
     get level() { return level; },
     get scale() { return scale; },
     img: null,
@@ -117,10 +121,10 @@ async function start() {
         const last = level === meta.levels.length - 1;
         $('finish-next').textContent = last
           ? '最難的一關也過了，今天可以好好休息。'
-          : `第 ${level + 2} 關是「${meta.levels[level + 1]}」，要停在這裡也很好。`;
+          : `${meta.named ? '下一個難度是' : `第 ${level + 2} 關是`}「${meta.levels[level + 1]}」，要停在這裡也很好。`;
         $('finish-title').textContent = '舒服多了';
         $('finish-face').src = 'assets/ui/mascot-happy.svg';
-        $('next').textContent = last ? '回第 1 關' : '下一關';
+        $('next').textContent = last ? (meta.named ? `回到${meta.levels[0]}` : '回第 1 關') : meta.named ? `挑戰${meta.levels[level + 1]}` : '下一關';
         $('again').hidden = false;
         $('finish').hidden = false;
         $('panel').classList.add('over');
@@ -149,12 +153,12 @@ async function start() {
 
   function markLevels() {
     const passed = store.passed(meta.id);
-    $('level-name').textContent = `第 ${level + 1} 關　${meta.levels[level]}`;
+    $('level-name').textContent = meta.named ? '選難度' : title(level);
     [...$('levels').children].forEach((b, i) => {
       const done = passed.includes(i);
       b.setAttribute('aria-pressed', String(i === level));
       b.classList.toggle('done', done);
-      b.setAttribute('aria-label', `第 ${i + 1} 關 ${meta.levels[i]}${done ? '，已完成' : ''}`);
+      b.setAttribute('aria-label', `${title(i)}${done ? '，已完成' : ''}`);
     });
   }
 
@@ -241,6 +245,13 @@ async function start() {
   }
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2 && !p.down && !idle && playing() && game?.alt) {
+      e.preventDefault();
+      audio.unlock();
+      [p.x, p.y] = locate(e);
+      game.alt(p); // 右鍵
+      return;
+    }
     if (p.down || e.button > 0) return;
     e.preventDefault();
     audio.unlock();
@@ -306,7 +317,7 @@ async function start() {
       if (idle) {
         shade(g);
         text(g, p.touch ? '點一下開始' : '按一下開始', W / 2, H / 2, { size: 64 });
-        text(g, `第 ${level + 1} 關　${meta.levels[level]}`, W / 2, H / 2 + 62, { size: 30 });
+        text(g, title(level), W / 2, H / 2 + 62, { size: 30 });
       }
       const tool = playing() ? game.cursor : null;
       const showTool = tool && !idle && (p.touch ? p.down : p.inside);
@@ -348,10 +359,11 @@ async function start() {
   // 過關後選擇回大廳也值得一枚成就
   document.querySelector('.bar-home').addEventListener('click', () => { if (finished && !lost) store.happen('stop'); });
   review();
+  $('levels').classList.toggle('named', Boolean(meta.named));
   $('levels').replaceChildren(...meta.levels.map((name, i) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = i + 1;
+    b.textContent = meta.named ? name : i + 1;
     b.title = name;
     b.addEventListener('click', () => load(i));
     return b;

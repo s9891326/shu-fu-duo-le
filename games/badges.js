@@ -32,7 +32,7 @@ export const BADGES = [
     progress: (s) => [gamesIn(c.id).filter((g) => cleared(s, g.id)).length, gamesIn(c.id).length],
   })),
   ...GAMES.map((g) => ({
-    id: `master-${g.id}`, name: g.badge, how: `${g.name}十關全過`, icon: `thumbs/${g.id}.svg`, photo: true, group: '拿手絕活',
+    id: `master-${g.id}`, name: g.badge, how: g.named ? `${g.name}每個難度都過` : `${g.name}十關全過`, icon: `thumbs/${g.id}.svg`, photo: true, group: '拿手絕活',
     progress: (s) => [cleared(s, g.id), g.levels.length],
   })),
   moment('sign', '招牌亮了', '把遊戲區的招牌擦乾淨', 'tools/squeegee.svg'),
@@ -51,5 +51,8 @@ export const BADGES = [
   moment('combo', '一刀四顆', '切水果時一刀切開四顆以上', 'fruit/c-1.svg'),
   moment('avalanche', '整片掉下來', '泡泡射手一次掉下十顆以上', 'shooter/ball-1.svg'),
   moment('perfect', '絲毫不差', '疊高樓連續五次剛剛好', 'tower/floor-1.svg'),
+  moment('ouch', '隔空都會痛', '踩蛋蛋時踩到蛋蛋', 'eggs/ouch.svg'),
+  moment('chain', '一顆接一顆', '合水果連合四次', 'merge/m-3.svg'),
+  moment('ringer', '老闆臉都綠了', '套圈圈連中四個', 'ring/bottle-1.svg'),
   moment('golden', '顆顆金黃', '章魚燒攤過關，而且一顆都沒焦', 'takoyaki/boat.svg'),
 ];

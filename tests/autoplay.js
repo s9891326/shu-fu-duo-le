@@ -355,6 +355,139 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
   } else if (id === 'spot') {
     const { diffs, LEFT, TOP } = state();
     for (const d of diffs) { if (stop()) break; await tap(LEFT[1] + d.x, TOP + d.y); await sleep(1500); }
+  } else if (id === 'eggs') {
+    const { cells } = state();
+    await tap(cells[cells.length >> 1].x, cells[cells.length >> 1].y);
+    while (!stop() && !state().over) {
+      // 先用推理的，推不出來才偷看
+      const safe = [...state().solve().safe];
+      const list = safe.length ? safe : [cells.findIndex((c) => !c.open && !state().board.egg[c.i])];
+      for (const i of list) if (!cells[i].open && !stop()) await tap(cells[i].x, cells[i].y);
+    }
+  } else if (id === 'merge') {
+    while (!stop() && !state().over) {
+      const { balls, now, cool, L, R, RAD, FLOOR } = state();
+      if (cool > 0 || balls.some((b) => b.age < 0.55)) { await tick(); continue; }
+      const s = RAD[now];
+      let top = [-1e9, 480];
+      for (let x = L + s + 2; x <= R - s - 2; x += 4) {
+        let y = FLOOR - s;
+        let on = null;
+        for (const b of balls) {
+          const need = s + RAD[b.k];
+          const dx = Math.abs(b.x - x);
+          if (dx >= need) continue;
+          const hit = b.y - Math.sqrt(need * need - dx * dx);
+          if (hit < y) { y = hit; on = b; }
+        }
+        // 能合就合，不然放低一點、靠近差一級的；大的往左邊堆
+        let v = y * 0.6 - (on ? Math.abs(on.k - now) * 14 + (on.k < now ? 60 : 0) : 20) - Math.abs(x - (R - ((R - L) * now) / 6)) * 0.12;
+        if (on?.k === now) v += 400;
+        if (v > top[0]) top = [v, x];
+      }
+      await tap(top[1], 300);
+    }
+  } else if (id === 'frog') {
+    const DT = 0.05;
+    while (!stop() && !state().over) {
+      const { me, lanes, homes, C, HOP } = state();
+      if (me.dead || me.t < 1) { await tick(); continue; }
+      const spot = (q, lane, t) => { const { at } = state(); return at({ x: q.x + t * lane.v * lane.dir }, lane); };
+      const ok = (row, x, t) => {
+        if (x < 24 || x > 936) return false;
+        const lane = lanes[row];
+        if (lane.kind === 'R') return !lane.list.some((q) => Math.abs(spot(q, lane, t) - x) < q.len / 2 + 24);
+        if (lane.kind === 'W') return lane.list.some((q) => Math.abs(spot(q, lane, t) - x) < q.len / 2 - 8);
+        if (lane.kind === 'H') return homes.some((h) => !h.got && Math.abs(h.x - x) < 40);
+        return true;
+      };
+      const free = homes.filter((h) => !h.got);
+      // 往後想兩秒多，挑走得最遠的路
+      const far = (n) => -n.row * 100 - Math.min(...free.map((h) => Math.abs(h.x - n.x))) * (n.row < 6 ? 0.25 : 0.02) - n.t * 6;
+      const seen = new Set();
+      let best = null;
+      const todo = [{ row: me.row, x: me.x, t: 0, first: null }];
+      for (let k = 0; k < todo.length && k < 6000; k++) {
+        const n = todo[k];
+        if (n.first && (!best || far(n) > far(best))) best = n;
+        if (n.row === 0 || n.t > 2.6) continue;
+        for (const [dx, dy] of [[0, -1], [0, 0], [-1, 0], [1, 0], [0, 1]]) {
+          const row = n.row + dy;
+          if (row > 11) continue;
+          const hop = dx || dy;
+          const wait = hop ? HOP + 0.04 : DT;
+          const t = n.t + wait;
+          let x = n.x + dx * C;
+          if (!hop && lanes[row].kind === 'W') x += lanes[row].v * lanes[row].dir * wait;
+          const id2 = `${row},${Math.round(x / 12)},${Math.round(t / DT)}`;
+          if (seen.has(id2) || !ok(row, x, t) || !ok(row, x, t + 0.03)) continue;
+          if (hop && ((lanes[row].kind === 'R' && !ok(row, x, n.t + wait / 2)) || (lanes[n.row].kind === 'R' && !ok(n.row, n.x, n.t + wait / 2)))) continue;
+          seen.add(id2);
+          todo.push({ row, x, t, first: n.first || [dx, dy] });
+        }
+      }
+      const [dx, dy] = best?.first || [0, 0];
+      const y = 48 + (me.row + 0.5) * C;
+      if (dx || dy) await tap(me.x + dx * 100, y + dy * 100);
+      else await tick();
+    }
+  } else if (id === 'bricks') {
+    while (!stop() && !state().over) {
+      const { balls, pad, gifts, list, PY, L, R, TOP, BALL } = state();
+      if (balls.some((b) => b.stuck)) { await tap(pad.x, 400); continue; }
+      const eta = (b) => (b.vy > 0 ? (PY - b.y) / b.vy : (b.y - TOP + PY - TOP) / -b.vy);
+      const b = [...balls].sort((p, q) => eta(p) - eta(q))[0];
+      if (b) {
+        // 算出球會落在哪，再用板子的邊把球打向還剩的磚塊
+        const [lo, wide] = [L + BALL, R - L - 2 * BALL];
+        const raw = (((b.x + b.vx * eta(b) - lo) % (2 * wide)) + 2 * wide) % (2 * wide);
+        const x = lo + (raw > wide ? 2 * wide - raw : raw);
+        const goal = list.filter((q) => q.max < 99).sort((p, q) => q.y - p.y)[0];
+        const k = goal ? Math.max(-0.8, Math.min(0.8, Math.atan2(goal.x + 30 - x, PY - goal.y) / 1.05)) : 0;
+        const gift = eta(b) > 380 && gifts.find((q) => q.y > 400);
+        send('pointermove', gift ? gift.x : x - (k * pad.w) / 2, 500);
+      }
+      await tick();
+    }
+  } else if (id === 'snake') {
+    let head = null;
+    while (!stop() && !state().over) {
+      const { body, food, rocks, COLS, ROWS, wall, key, dir } = state();
+      if (body[0] === head) { await tick(); continue; }
+      head = body[0];
+      const used = new Set([...rocks, ...body.slice(0, -1).map((q) => key(...q))]);
+      const go = ([x, y], [a, b]) => {
+        let [u, v] = [x + a, y + b];
+        if (!wall) { u = (u + COLS) % COLS; v = (v + ROWS) % ROWS; }
+        return u < 0 || v < 0 || u >= COLS || v >= ROWS || used.has(key(u, v)) ? null : [u, v];
+      };
+      const ways = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      const spread = (from) => {
+        const dist = new Map([[key(...from), 0]]);
+        const todo = [from];
+        for (const q of todo) for (const w of ways) { const n = go(q, w); if (n && !dist.has(key(...n))) { dist.set(key(...n), dist.get(key(...q)) + 1); todo.push(n); } }
+        return dist;
+      };
+      const best = ways.filter((w) => !(w[0] === -dir[0] && w[1] === -dir[1])).map((w) => ({ w, n: go(head, w) })).filter((q) => q.n)
+        .map((q) => { const d = spread(q.n); return { ...q, v: (d.size > body.length + 6 ? 1000 : d.size) - (d.get(key(food.x, food.y)) ?? 400) }; }).sort((p, q) => q.v - p.v)[0];
+      if (best) {
+        const code = { '1,0': 'ArrowRight', '-1,0': 'ArrowLeft', '0,1': 'ArrowDown', '0,-1': 'ArrowUp' }[best.w.join()];
+        window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+      }
+      await tick();
+    }
+  } else if (id === 'ring') {
+    while (!stop() && !state().over) {
+      const { things, HAND, aim, busy, clock, sway } = state();
+      if (busy) { await tick(); continue; }
+      const t = things.find((q) => !q.got);
+      if (!t) break;
+      // 獎品會動，瞄準圈圈落地那一刻的位置
+      const x = t.x + Math.sin((clock + 0.72) * (0.8 + t.row * 0.18)) * sway * t.dir;
+      await drag(line([HAND.x, HAND.y - 60], aim(x, t.y), 8));
+      await tick();
+    }
   }
   for (let i = 0; i < 40 && !stop(); i++) await sleep(100);
   return { id, level: level + 1, passed: over() && !lost(), say: document.getElementById('say').textContent, progress: pct(), step: stepIndex(), seconds: Math.round(seconds()) };

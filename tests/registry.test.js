@@ -11,8 +11,8 @@ assert.equal(new Set(GAMES.map((g) => g.id)).size, GAMES.length, 'id 不可重�
 for (const c of CATEGORIES) assert.ok(has(c.icon), `缺少分類圖示 ${c.icon}`);
 for (const g of GAMES) {
   assert.ok(CATEGORIES.some((c) => c.id === g.cat), `${g.id} 的分類不存在`);
-  assert.equal(g.levels.length, 10, `${g.id} 要有 10 關`);
-  assert.equal(new Set(g.levels).size, 10, `${g.id} 的關卡名稱重複`);
+  if (!g.named) assert.equal(g.levels.length, 10, `${g.id} 要有 10 關`);
+  assert.equal(new Set(g.levels).size, g.levels.length, `${g.id} 的關卡名稱重複`);
   assert.ok(has(`assets/thumbs/${g.id}.svg`), `${g.id} 缺少縮圖`);
   const { needs, default: create } = await import(`../games/${g.id}.js`);
   assert.equal(typeof create, 'function');

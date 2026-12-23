@@ -1,5 +1,5 @@
 const KEY = 'shu-fu-duo-le.v1';
-const blank = { recent: [], mute: false, passed: {}, events: [], badges: [], news: [] };
+const blank = { recent: [], mute: false, passed: {}, best: {}, events: [], badges: [], news: [] };
 
 function read() {
   try {
@@ -22,6 +22,13 @@ export const store = {
   pass(id, level) {
     const { passed } = read();
     write({ passed: { ...passed, [id]: [...new Set([...(passed[id] || []), level])] } });
+  },
+  // 自己的最快紀錄：給分數就記下比較小的，回傳目前最好的（沒有就 undefined）
+  best(id, level, score) {
+    const { best } = read();
+    const key = `${id}:${level}`;
+    if (score !== undefined && !(best[key] <= score)) write({ best: { ...best, [key]: score } });
+    return read().best[key];
   },
   get state() { return read(); },
   get badges() { return read().badges; },

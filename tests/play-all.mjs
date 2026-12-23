@@ -85,7 +85,7 @@ async function browser() {
 const args = process.argv.slice(2);
 const jobs = (args.length ? args : GAMES.map((g) => g.id)).flatMap((a) => {
   const [id, lv, until, step] = a.split(':');
-  return lv ? [{ id, lv, until, step }] : Array.from({ length: 10 }, (_, i) => ({ id, lv: i + 1 }));
+  return lv ? [{ id, lv, until, step }] : GAMES.find((g) => g.id === id).levels.map((_, i) => ({ id, lv: i + 1 }));
 });
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
