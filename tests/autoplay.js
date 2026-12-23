@@ -72,6 +72,8 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
       }
       if (a?.key) { press('keydown', a.key); press('keyup', a.key); }
       if (a?.move) send('pointermove', ...a.move);
+      if (a?.press) send('pointerdown', ...a.press);
+      if (a?.release) { send('pointermove', ...a.release); send('pointerup', ...a.release); }
       if (a?.tap) await tap(...a.tap);
       if (a?.drag) await drag(a.drag.flatMap((q, i) => (i ? line(a.drag[i - 1], q, a.n || 3).slice(1) : [q])));
       await tick();

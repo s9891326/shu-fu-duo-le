@@ -37,10 +37,10 @@ export default function blackjack(ctx) {
       chips += gain;
       row++;
       words = natural ? '黑傑克！' : five ? '過五關！' : b > 21 ? '莊家爆了' : a === b ? '平手算你贏' : '你贏了';
-      floats.add(`+${gain - bet}`, 480, 330, '#FFCF33', 52);
+      floats.add(`+${gain - bet}`, 860, 330, '#FFCF33', 52);
       ctx.audio.coin(row * 2);
       if (natural) ctx.event('natural');
-    } else { row = 0; words = a > 21 ? '爆掉了' : '莊家贏了'; floats.add(`-${bet}`, 480, 330, '#fff', 44); ctx.audio.hurt(); }
+    } else { row = 0; words = a > 21 ? '爆掉了' : '莊家贏了'; floats.add(`-${bet}`, 860, 330, '#fff', 44); ctx.audio.hurt(); }
     ctx.setProgress((chips - from) / (goal - from));
     mode = 'show';
     wait = 1.5;
