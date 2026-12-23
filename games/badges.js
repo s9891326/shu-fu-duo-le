@@ -6,7 +6,7 @@ import { CATEGORIES, GAMES, gamesIn } from './registry.js';
 const cleared = (s, id) => (s.passed[id] || []).length;
 const sum = (s) => GAMES.reduce((n, g) => n + cleared(s, g.id), 0);
 const ALL = GAMES.reduce((n, g) => n + g.levels.length, 0);
-const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落' };
+const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落', think: '腦袋轉開了', fair: '夜市常客', make: '手作達人' };
 
 const milestone = (id, name, n, icon) => ({
   id, name, icon, group: '一步一步', how: n === 1 ? '過第一關' : `累積過 ${n} 關`,
@@ -37,10 +37,13 @@ export const BADGES = [
   })),
   moment('sign', '招牌亮了', '把遊戲區的招牌擦乾淨', 'tools/squeegee.svg'),
   moment('stop', '今天先這樣', '過關之後回遊戲區，不急著玩下一關', 'ui/mascot.svg'),
-  moment('hint', '問一下沒關係', '按一次「哪裡還沒好？」', 'tools/waterjet.svg'),
+  moment('hint', '問一下沒關係', '按一次提示按鈕', 'tools/waterjet.svg'),
   moment('slip', '太心急了', '拔粉刺時拉太快，滑掉一次', 'tools/tweezers.svg'),
   moment('oops', '按錯也沒事', '泡泡紙按到還沒輪到的顏色', 'thumbs/bubble.svg'),
   moment('slide', '一滑到底', '不放手，一口氣按破 20 顆泡泡', 'tools/hand.svg'),
   moment('slice', '一刀兩斷', '不放手，一口氣切下 30 塊肥皂', 'tools/knife.svg'),
   moment('upside', '天翻地覆', '把上下顛倒的畫轉正', 'frames/pic-2.svg'),
+  moment('undo', '反悔也可以', '按一次「反悔一步」', 'thumbs/parking.svg'),
+  moment('miss', '再來一次就好', '夾娃娃夾空或滑掉一次', 'claw/doll-1.svg'),
+  moment('torn', '老闆再一支', '撈金魚撈到紙網破掉', 'goldfish/fish-1.svg'),
 ];

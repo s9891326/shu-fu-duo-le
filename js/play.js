@@ -23,6 +23,7 @@ if (!meta) {
 async function start() {
   document.title = `${meta.name}｜舒服多了`;
   $('name').textContent = meta.name;
+  if (meta.hint) $('hint').textContent = meta.hint;
   store.visit(meta.id);
 
   const canvas = $('canvas');
@@ -83,7 +84,7 @@ async function start() {
       $('steps').replaceChildren(...steps.map((s) => {
         const li = document.createElement('li');
         const img = new Image(40, 40);
-        img.src = `assets/tools/${s.icon}.svg`;
+        img.src = `assets/${s.icon.includes('/') ? s.icon : `tools/${s.icon}`}.svg`;
         img.alt = '';
         li.append(img, s.label);
         return li;
@@ -112,7 +113,7 @@ async function start() {
         if (mine !== run) return;
         const last = level === meta.levels.length - 1;
         $('finish-next').textContent = last
-          ? '最難的一關也弄乾淨了，今天可以好好休息。'
+          ? '最難的一關也過了，今天可以好好休息。'
           : `第 ${level + 2} 關是「${meta.levels[level + 1]}」，要停在這裡也很好。`;
         $('next').textContent = last ? '回第 1 關' : '下一關';
         $('finish').hidden = false;
@@ -143,6 +144,8 @@ async function start() {
     $('finish').hidden = true;
     $('panel').classList.remove('over');
     $('steps').hidden = true;
+    $('steps').replaceChildren();
+    $('undo').hidden = true;
     $('loading').hidden = false;
     $('loading').textContent = '準備中';
     ctx.setProgress(0);
@@ -160,7 +163,11 @@ async function start() {
       if (mine !== run) return;
       ctx.img = (name) => pics[name];
       ctx.rand = rng((Date.now() ^ (lv * 7919)) >>> 0);
-      game = mod.default(ctx);
+      // 上一局排好的收尾如果晚到，不能算到這一局頭上
+      const own = Object.create(ctx);
+      own.finish = () => { if (mine === run) ctx.finish(); };
+      game = mod.default(own);
+      $('undo').hidden = !game.undo;
       if (params.has('debug')) window.__game = game; // 給 tests/autoplay.js 用
       $('loading').hidden = true;
       broken = false;
@@ -195,6 +202,9 @@ async function start() {
   // 載入失敗的模組瀏覽器會記住，要重新整理才會真的再抓一次（關卡在網址裡，不會跑掉）
   const restart = () => (broken ? location.reload() : load(level));
 
+  // endless：過關之後還想繼續玩的（像史萊姆）
+  const playing = () => !finished || game?.endless;
+
   function locate(e) {
     const r = canvas.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
@@ -208,7 +218,7 @@ async function start() {
     [p.x, p.y] = locate(e);
     Object.assign(p, { down: true, inside: true, id: e.pointerId, touch: e.pointerType === 'touch' });
     p.segs.push([p.x, p.y, p.x, p.y]);
-    if (!finished) game?.down?.(p);
+    if (playing()) game?.down?.(p);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (p.down && e.pointerId !== p.id) return;
@@ -220,12 +230,12 @@ async function start() {
     p.dy = y - p.y;
     p.x = x;
     p.y = y;
-    if (!finished) game?.move?.(p);
+    if (playing()) game?.move?.(p);
   });
   const release = (e) => {
     if (!p.down || e.pointerId !== p.id) return;
     p.down = false;
-    if (!finished) game?.up?.(p);
+    if (playing()) game?.up?.(p);
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
@@ -246,9 +256,9 @@ async function start() {
       g.clearRect(0, 0, W, H);
       game.draw(g);
       fx.draw(g);
-      const tool = finished ? null : game.cursor;
+      const tool = playing() ? game.cursor : null;
       const showTool = tool && (p.touch ? p.down : p.inside);
-      const cursor = finished ? 'default' : tool ? 'none' : game.css || 'pointer';
+      const cursor = !playing() ? 'default' : tool ? 'none' : game.css || 'pointer';
       if (cursor !== lastCursor) canvas.style.cursor = lastCursor = cursor;
       if (showTool && cursors.has(tool)) {
         const wob = p.down ? Math.sin(now / 28) * 2.5 : 0;
@@ -275,10 +285,11 @@ async function start() {
   $('again').addEventListener('click', () => load(level));
   $('next').addEventListener('click', () => load((level + 1) % meta.levels.length));
   $('hint').addEventListener('click', () => {
-    if (finished) return;
+    if (!playing()) return;
     game?.hint?.();
     event('hint');
   });
+  $('undo').addEventListener('click', () => { if (!finished) game?.undo?.(); });
   // 過關後選擇回大廳也值得一枚成就
   document.querySelector('.bar-home').addEventListener('click', () => { if (finished) store.happen('stop'); });
   review();

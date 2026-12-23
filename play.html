@@ -12,23 +12,33 @@
 <!-- 字型不擋載入：連不上 Google 時照樣能玩 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/base.css?v=0ddb752a">
-<link rel="stylesheet" href="css/play.css?v=7c4d67c0">
+<link rel="stylesheet" href="css/play.css?v=b1e9644e">
 <script type="importmap">{
  "imports": {
-  "./games/badges.js": "./games/badges.js?v=700be4ac",
+  "./games/badges.js": "./games/badges.js?v=acf800e4",
   "./games/books.js": "./games/books.js?v=92c7cbd7",
   "./games/bubble.js": "./games/bubble.js?v=bcd591a3",
   "./games/car.js": "./games/car.js?v=c9f51afa",
+  "./games/claw.js": "./games/claw.js?v=56bb4bcc",
+  "./games/drink.js": "./games/drink.js?v=906868f7",
   "./games/frames.js": "./games/frames.js?v=f592e52a",
+  "./games/goldfish.js": "./games/goldfish.js?v=3722027d",
   "./games/lawn.js": "./games/lawn.js?v=53cbba2a",
+  "./games/onestroke.js": "./games/onestroke.js?v=5f06d3ec",
+  "./games/pachinko.js": "./games/pachinko.js?v=f41cbedf",
+  "./games/pancake.js": "./games/pancake.js?v=ddc1582d",
+  "./games/parking.js": "./games/parking.js?v=0dedc45d",
   "./games/patio.js": "./games/patio.js?v=e2767f25",
   "./games/peel.js": "./games/peel.js?v=cfd26d35",
+  "./games/pipes.js": "./games/pipes.js?v=a7b15faf",
   "./games/pores.js": "./games/pores.js?v=a9c9c685",
-  "./games/registry.js": "./games/registry.js?v=0eb7ec5b",
+  "./games/registry.js": "./games/registry.js?v=b16be7ce",
   "./games/rug.js": "./games/rug.js?v=4fc2271c",
+  "./games/slime.js": "./games/slime.js?v=35ac90c4",
   "./games/soap.js": "./games/soap.js?v=1573f8cd",
   "./games/teeth.js": "./games/teeth.js?v=71f4420b",
   "./games/tiles.js": "./games/tiles.js?v=b68a9e03",
+  "./games/water.js": "./games/water.js?v=59c13511",
   "./js/badges-page.js": "./js/badges-page.js?v=9973341b",
   "./js/core/audio.js": "./js/core/audio.js?v=b8a7b1f5",
   "./js/core/badges.js": "./js/core/badges.js?v=4d90166c",
@@ -40,8 +50,9 @@
   "./js/core/textures.js": "./js/core/textures.js?v=733a009a",
   "./js/core/tile.js": "./js/core/tile.js?v=2a44d187",
   "./js/core/util.js": "./js/core/util.js?v=f6027780",
+  "./js/core/wish.js": "./js/core/wish.js?v=eefbf0bd",
   "./js/lobby.js": "./js/lobby.js?v=80f43a67",
-  "./js/play.js": "./js/play.js?v=d9bd54e4"
+  "./js/play.js": "./js/play.js?v=85304c62"
  }
 }</script>
 </head>
@@ -75,7 +86,10 @@
     </div>
     <div class="status">
       <p id="say" aria-live="polite"></p>
-      <button id="hint" type="button">哪裡還沒好？</button>
+      <div class="status-tools">
+        <button id="undo" type="button" hidden>反悔一步</button>
+        <button id="hint" type="button">哪裡還沒好？</button>
+      </div>
     </div>
     <div class="progress" role="progressbar" aria-label="完成度" aria-valuemin="0" aria-valuemax="100" id="progress"><i></i></div>
     <ol class="steps" id="steps" hidden></ol>
@@ -89,6 +103,6 @@
   <ul class="shelf" id="more"></ul>
 </section>
 
-<script type="module" src="js/play.js?v=d9bd54e4"></script>
+<script type="module" src="js/play.js?v=85304c62"></script>
 </body>
 </html>
