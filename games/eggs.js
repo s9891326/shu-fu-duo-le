@@ -7,7 +7,9 @@ const LEVELS = [{ cols: 9, rows: 9, eggs: 10, size: 68 }, { cols: 16, rows: 12, 
 const COLORS = ['', '#2E6FB7', '#1F7A55', '#D8402C', '#5B3FA0', '#A33A1C', '#0E7C86', '#12343B', '#6B7A80'];
 const CRY = ['啊！蛋蛋！', '我的蛋！', '好痛啊！', '蛋蛋的哀傷', '碎了碎了！'];
 
-export const needs = () => ({ assets: ['bg', 'egg', 'ouch', 'flag'].map((n) => `eggs/${n}.svg`) });
+// 棋盤寬的時候用 bg-wide，曬衣繩靠兩邊，衣服才不會被蓋住
+const backdrop = (level) => (level ? 'eggs/bg-wide.webp' : 'eggs/bg.webp');
+export const needs = (level) => ({ assets: [backdrop(level), 'eggs/egg.webp', 'eggs/ouch.webp', 'eggs/flag.webp'] });
 
 // 哪幾格挨在一起
 export function neighbors(cols, rows) {
@@ -163,7 +165,7 @@ export default function eggs(ctx) {
     ctx.audio.tone({ f: 1400, to: 700, t: 0.5, type: 'triangle', gain: 0.25, delay: 0.5 });
     ctx.fx.spray(c.x, c.y, 26, { color: ['#FFF3D1', '#FFCF33', '#fff'], speed: 360, r: 8 });
     ctx.fx.add({ x: c.x, y: c.y, r: 110, life: 0.5, kind: 'ring', color: '#fff' });
-    floats.add(CRY[Math.floor(Math.random() * CRY.length)], clamp(c.x, 190, 770), Math.max(160, c.y - 40), '#FFCF33', 56);
+    floats.add(CRY[Math.floor(Math.random() * CRY.length)], clamp(c.x, 190, 770), Math.max(130, clamp(c.y, 170, H - 96) - 110), '#FFCF33', 56);
     scene.markAll();
     const safe = cells.filter((q) => q.open).length;
     ctx.fail(`踩到蛋蛋了，隔空都覺得痛。已經翻開 ${Math.round((safe / (cells.length - total)) * 100)}%。`);
@@ -227,9 +229,11 @@ export default function eggs(ctx) {
       for (const c of cells) if (c.flag && !(over && boom && !board.egg[c.i])) icon(g, 'flag', c, 1 + Math.sin(c.pop * Math.PI) * 0.3);
       if (boom) {
         for (const c of cells) {
-          if (!board.egg[c.i] || c.flag) continue;
-          icon(g, c === boom ? 'ouch' : 'egg', c, c === boom ? 1.5 + Math.sin(clock * 9) * 0.08 : 1, Math.sin(clock * 24 + c.i) * 0.06);
+          if (board.egg[c.i] && !c.flag && c !== boom) icon(g, 'egg', c, 1, Math.sin(clock * 24 + c.i) * 0.06);
         }
+        // 被踩到的那一組放大，看得清楚有多痛
+        const big = { x: clamp(boom.x, 96, W - 96), y: clamp(boom.y, 170, H - 96) };
+        icon(g, 'ouch', big, (180 / (S * 0.88)) * (1 - shake * 0.4 + Math.sin(clock * 9) * 0.04), Math.sin(clock * 24) * 0.05);
       }
       const show = tip?.c || (aim && !over ? aim : null);
       if (show) {
@@ -258,7 +262,8 @@ export default function eggs(ctx) {
     g.save();
     g.translate(c.x, c.y);
     g.rotate(a);
-    g.drawImage(ctx.img(`eggs/${name}.svg`), -s / 2, -s / 2, s, s);
+    g.imageSmoothingQuality = 'high'; // 圖比格子大很多，縮小要細一點
+    g.drawImage(ctx.img(`eggs/${name}.webp`), -s / 2, -s / 2, s, s);
     g.restore();
   }
   // 手機格子小：按住時在手指上方放大，滑到對的格子再放開
@@ -333,7 +338,7 @@ export default function eggs(ctx) {
     }
   }
   function paint(g, [x0, y0, x1, y1]) {
-    g.drawImage(ctx.img('eggs/bg.svg'), 0, 0, W, H);
+    g.drawImage(ctx.img(backdrop(ctx.level)), 0, 0, W, H);
     g.fillStyle = '#12343B';
     g.beginPath();
     g.roundRect(X0 - 7, Y0 - 7, cols * S + 14, rows * S + 14, 10);

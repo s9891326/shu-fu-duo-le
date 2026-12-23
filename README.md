@@ -72,4 +72,4 @@ npm run play-all
 ## 文件
 
 - [規格書](docs/SPEC.md)
-- [美術規範](docs/ART.md)：美術全部是 SVG，由 Claude Sonnet 5.6 繪製
+- [美術規範](docs/ART.md)：美術是 SVG，由 Claude Sonnet 5.6 繪製；踩蛋蛋的圖是用 Gemini 生成的 WebP

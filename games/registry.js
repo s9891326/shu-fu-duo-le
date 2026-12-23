@@ -349,7 +349,7 @@ export const GAMES = [
   },
   {
     // named：關卡就是難度，不編號，也不用湊滿 10 關
-    id: 'eggs', cat: 'think', name: '踩蛋蛋', named: true,
+    id: 'eggs', cat: 'think', name: '踩蛋蛋', named: true, thumb: 'thumbs/eggs.webp',
     desc: '草地裡藏著蛋蛋，看數字避開，踩到大家都會痛。',
     levels: ['簡單', '中級', '困難'],
     badge: '蛋蛋守護者',
@@ -408,6 +408,8 @@ export const GAMES = [
   },
 ];
 
+// 縮圖預設是 thumbs/<id>.svg，不是 SVG 的才在清單裡寫 thumb
+export const thumbOf = (g) => g.thumb || `thumbs/${g.id}.svg`;
 export const gameById = (id) => GAMES.find((g) => g.id === id);
 export const gamesIn = (cat) => GAMES.filter((g) => g.cat === cat);
 

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { BADGES } from '../games/badges.js';
-import { CATEGORIES, GAMES, searchGames } from '../games/registry.js';
+import { CATEGORIES, GAMES, searchGames, thumbOf } from '../games/registry.js';
 
 const root = new URL('../', import.meta.url);
 const has = (p) => existsSync(new URL(p, root));
@@ -13,7 +13,7 @@ for (const g of GAMES) {
   assert.ok(CATEGORIES.some((c) => c.id === g.cat), `${g.id} 的分類不存在`);
   if (!g.named) assert.equal(g.levels.length, 10, `${g.id} 要有 10 關`);
   assert.equal(new Set(g.levels).size, g.levels.length, `${g.id} 的關卡名稱重複`);
-  assert.ok(has(`assets/thumbs/${g.id}.svg`), `${g.id} 缺少縮圖`);
+  assert.ok(has(`assets/${thumbOf(g)}`), `${g.id} 缺少縮圖`);
   const { needs, default: create } = await import(`../games/${g.id}.js`);
   assert.equal(typeof create, 'function');
   g.levels.forEach((_, lv) => {

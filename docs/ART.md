@@ -1,6 +1,6 @@
 # 美術規範
 
-所有素材都是手寫 SVG，由 Sonnet 5.6 製作。程式依賴下列尺寸與座標，**不可更改檔名、viewBox、對齊位置**。
+素材都是手寫 SVG，由 Sonnet 5.6 製作（踩蛋蛋例外，見最後一節）。程式依賴下列尺寸與座標，**不可更改檔名、viewBox、對齊位置**。
 
 ## 風格
 
@@ -192,3 +192,11 @@
 - `ring/bg.svg`：960×720 滿版不透明，夜市套圈圈攤位：y 0–200 是攤棚與燈籠，y 200–600 是往遠處微微收窄的紅色地墊（素淨），y 600–720 是木頭檯面（玩家這側）。
 - `ring/bottle-1.svg`～`ring/bottle-3.svg`：70×130 透明底，彩色玻璃汽水瓶（綠、藍、橘），底部貼齊 y 128。
 - `thumbs/frog.svg`、`thumbs/bricks.svg`、`thumbs/snake.svg`、`thumbs/ring.svg`。
+
+## 踩蛋蛋的點陣圖（2026-12-23）
+
+踩蛋蛋改用 Gemini 生成的圖，取代 M 組規格裡的 `eggs/*.svg` 和 `thumbs/eggs.svg`。原圖放在 `art_src/`（不進版本庫）。
+
+- `eggs/egg.webp`、`ouch.webp`、`flag.webp`：224×224，洋紅底去背後裁成正方形
+- `eggs/bg.webp`：1152×864，簡單用；`eggs/bg-wide.webp`：同一張，把曬衣繩移到兩側 50px 內，中級和困難用
+- `thumbs/eggs.webp`：800×600。縮圖不是 SVG 時，在 `registry.js` 寫 `thumb`
