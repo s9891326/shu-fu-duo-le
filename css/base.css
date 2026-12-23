@@ -1,0 +1,72 @@
+:root {
+  --tile: #F4FAFA;
+  --grout: #C9DADB;
+  --ink: #12343B;
+  --sponge: #FFCF33;
+  --scour: #1F7A55;
+  --glove: #F2789F;
+  --display: 'Huninn', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --body: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 16px/1.6 var(--body);
+  background-color: var(--tile);
+  background-image:
+    linear-gradient(var(--grout) 2px, transparent 2px),
+    linear-gradient(90deg, var(--grout) 2px, transparent 2px);
+  background-size: 72px 72px;
+}
+h1, h2, h3, strong, button, nav { font-family: var(--display); font-weight: 400; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 4px solid var(--glove); outline-offset: 2px; }
+
+button {
+  min-height: 44px;
+  padding: 6px 16px;
+  color: var(--ink);
+  font-size: 17px;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { background: #FFF3D1; }
+button:active { transform: translateY(2px); }
+button.primary { background: var(--sponge); }
+button.primary:hover { background: #FFDD66; }
+
+/* 遊戲磚：貼齊牆面，縫隙一致 */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px 12px;
+}
+.game { display: block; text-decoration: none; }
+.game img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--grout);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+}
+.game strong { display: block; margin-top: 8px; font-size: 20px; line-height: 1.3; }
+.game span { display: block; font-size: 14px; line-height: 1.5; color: #3C5A60; }
+.game:hover img { outline: 4px solid var(--sponge); }
+.game:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+@media (max-width: 520px) {
+  .shelf { grid-template-columns: 1fr 1fr; gap: 16px 10px; }
+  .game strong { font-size: 18px; }
+  .game span { font-size: 13px; }
+}

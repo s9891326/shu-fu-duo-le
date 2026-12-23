@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>舒服多了</title>
+<meta name="description" content="洗乾淨、排整齊、撕下來。收集療癒小遊戲的地方。">
+<meta name="theme-color" content="#1F7A55">
+<link rel="icon" href="assets/ui/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字型不擋載入：連不上 Google 時照樣能玩 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/play.css">
+</head>
+<body class="play">
+<header class="bar">
+  <a class="bar-home" href="index.html"><img src="assets/ui/favicon.svg" alt="" width="36" height="36"><span>回遊戲區</span></a>
+  <h1 id="name"></h1>
+  <div class="bar-tools">
+    <button id="restart" type="button">重來</button>
+    <button id="mute" type="button" aria-pressed="false">聲音：開</button>
+  </div>
+</header>
+
+<main class="table">
+  <div class="stage" id="stage">
+    <canvas id="canvas" aria-label="遊戲畫面"></canvas>
+    <p class="loading" id="loading">準備中</p>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="finish" id="finish" hidden>
+      <img src="assets/ui/mascot-happy.svg" alt="" width="96" height="96">
+      <div>
+        <h2>舒服多了</h2>
+        <p id="finish-next"></p>
+      </div>
+      <div class="finish-actions">
+        <button id="next" class="primary" type="button">下一關</button>
+        <button id="again" type="button">再玩一次</button>
+      </div>
+    </div>
+    <div class="status">
+      <p id="say" aria-live="polite"></p>
+      <button id="hint" type="button">哪裡還沒好？</button>
+    </div>
+    <div class="progress" role="progressbar" aria-label="完成度" aria-valuemin="0" aria-valuemax="100" id="progress"><i></i></div>
+    <ol class="steps" id="steps" hidden></ol>
+    <div class="levels" id="levels" role="group" aria-label="選關卡"></div>
+  </div>
+</main>
+
+<section class="more" aria-labelledby="more-title">
+  <h2 id="more-title"></h2>
+  <ul class="shelf" id="more"></ul>
+</section>
+
+<script type="module" src="js/play.js"></script>
+</body>
+</html>

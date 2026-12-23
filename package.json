@@ -1,0 +1,9 @@
+{
+  "name": "shu-fu-duo-le",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/registry.test.js",
+    "start": "npx --yes http-server . -p 8137 -c-1"
+  }
+}

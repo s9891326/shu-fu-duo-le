@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>舒服多了｜療癒小遊戲區</title>
+<meta name="description" content="洗牙、洗車、撕保護膜、把畫框扶正。看不順眼的東西，在這裡弄到順眼為止。免費、免登入、點了就玩。">
+<meta property="og:title" content="舒服多了｜療癒小遊戲區">
+<meta property="og:description" content="洗牙、洗車、撕保護膜、把畫框扶正。點了就玩。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1F7A55">
+<link rel="icon" href="assets/ui/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字型不擋載入：連不上 Google 時照樣能玩 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lobby.css">
+</head>
+<body>
+<header class="sign" id="sign">
+  <div class="sign-face">
+    <h1>舒服多了</h1>
+    <p id="sign-text">招牌好髒，先幫忙擦一擦。</p>
+    <img id="mascot" src="assets/ui/mascot.svg" alt="" width="240" height="240">
+  </div>
+  <canvas id="grime" aria-hidden="true"></canvas>
+</header>
+
+<div class="wall">
+  <nav class="cats" aria-label="遊戲分類">
+    <ul id="cats"></ul>
+    <a class="lucky" id="lucky" href="play.html?g=teeth">隨便來一款</a>
+  </nav>
+
+  <main>
+    <form class="search" role="search" id="search">
+      <label for="q">找遊戲</label>
+      <input id="q" type="search" placeholder="牙齒、泡泡、整理" autocomplete="off">
+    </form>
+    <div id="sections"></div>
+    <p class="empty" id="empty" hidden>沒有這款遊戲。換個詞找，或按「隨便來一款」。</p>
+  </main>
+</div>
+
+<footer>
+  <p>沒有計時，也沒有排名，想停就停。</p>
+  <p>這裡是紓壓用的小遊戲，不能代替治療。如果強迫症狀已經影響生活，請找身心科或心理師聊聊。台灣可以撥 1925 安心專線，24 小時免費。</p>
+</footer>
+
+<script type="module" src="js/lobby.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+import { CATEGORIES, GAMES, gameById, gamesIn } from '../games/registry.js';
+import { Audio } from './core/audio.js';
+import { Fx } from './core/fx.js';
+import { store } from './core/store.js';
+import { gameTile } from './core/tile.js';
+import { W, H, clamp, loadImage, rasterize, rng } from './core/util.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const meta = gameById(params.get('g'));
+
+if (!meta) {
+  $('name').textContent = '找不到這款遊戲';
+  $('loading').textContent = '網址裡的遊戲不存在，回遊戲區挑一款吧。';
+  document.querySelector('.panel').hidden = true;
+  document.querySelector('.bar-tools').hidden = true;
+  document.querySelector('.more').hidden = true;
+} else {
+  start();
+}
+
+async function start() {
+  document.title = `${meta.name}｜舒服多了`;
+  $('name').textContent = meta.name;
+  store.visit(meta.id);
+
+  const canvas = $('canvas');
+  const g = canvas.getContext('2d');
+  const audio = new Audio(store.mute);
+  const fx = new Fx();
+  const images = new Map();
+  let game = null;
+  let level = clamp(parseInt(params.get('lv') || '1', 10) - 1 || 0, 0, meta.levels.length - 1);
+  let run = 0;
+  let finished = false;
+  let scale = 1;
+  let lastSay = '';
+
+  const p = { x: W / 2, y: H / 2, down: false, inside: false, touch: false, speed: 0, segs: [], id: null };
+
+  function fit() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const s = clamp((canvas.clientWidth * dpr) / W, 0.75, 2);
+    if (Math.abs(s - scale) < 0.01 && canvas.width === Math.round(W * s)) return;
+    scale = s;
+    canvas.width = Math.round(W * s);
+    canvas.height = Math.round(H * s);
+  }
+
+  async function sprite(path) {
+    if (!images.has(path)) {
+      images.set(path, loadImage(`assets/${path}`).then((img) => rasterize(img, Math.max(1, Math.min(2, scale)))));
+    }
+    return images.get(path);
+  }
+
+  const ctx = {
+    W, H, audio, fx,
+    get level() { return level; },
+    img: null,
+    brush: (r) => (canvas.clientWidth < 560 ? r * 1.35 : r),
+    say(t) { if (t !== lastSay) { $('say').textContent = t; lastSay = t; } },
+    setProgress(v) {
+      const pct = Math.floor(clamp(v) * 100); // 沒做完就不能顯示 100
+      $('progress').firstElementChild.style.transform = `scaleX(${pct / 100})`;
+      $('progress').setAttribute('aria-valuenow', pct);
+    },
+    setSteps(steps) {
+      $('steps').hidden = false;
+      $('steps').replaceChildren(...steps.map((s) => {
+        const li = document.createElement('li');
+        const img = new Image(40, 40);
+        img.src = `assets/tools/${s.icon}.svg`;
+        img.alt = '';
+        li.append(img, s.label);
+        return li;
+      }));
+    },
+    setStep(i) {
+      [...$('steps').children].forEach((li, k) => {
+        li.classList.toggle('done', k < i);
+        if (k === i) li.setAttribute('aria-current', 'step');
+        else li.removeAttribute('aria-current');
+      });
+    },
+    finish() {
+      if (finished) return;
+      finished = true;
+      [...$('steps').children].forEach((li) => { li.classList.add('done'); li.removeAttribute('aria-current'); });
+      ctx.setProgress(1);
+      ctx.say('全部弄好了。');
+      audio.done();
+      for (let i = 0; i < 14; i++) setTimeout(() => fx.sparkle(W / 2, H / 2, 3, 330), i * 90);
+      const mine = run;
+      setTimeout(() => {
+        if (mine !== run) return;
+        $('finish-next').textContent = `下一關是「${meta.levels[(level + 1) % meta.levels.length]}」，要停在這裡也很好。`;
+        $('finish').hidden = false;
+        $('panel').classList.add('over');
+      }, 1500);
+    },
+  };
+
+  const cursors = new Map();
+  async function load(lv) {
+    const mine = ++run;
+    level = lv;
+    finished = false;
+    game = null;
+    audio.silence();
+    fx.list = [];
+    $('finish').hidden = true;
+    $('panel').classList.remove('over');
+    $('steps').hidden = true;
+    $('loading').hidden = false;
+    $('loading').textContent = '準備中';
+    ctx.setProgress(0);
+    [...$('levels').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === lv)));
+    history.replaceState(null, '', `?g=${meta.id}&lv=${lv + 1}`);
+    fit();
+    try {
+      const mod = await import(`../games/${meta.id}.js`);
+      const { assets = [], tools = [] } = mod.needs(lv);
+      const pics = {};
+      await Promise.all([
+        ...assets.map(async (a) => { pics[a] = await sprite(a); }),
+        ...tools.map(async (t) => { cursors.set(t, await sprite(`tools/${t}.svg`)); }),
+      ]);
+      if (mine !== run) return;
+      ctx.img = (name) => pics[name];
+      ctx.rand = rng((Date.now() ^ (lv * 7919)) >>> 0);
+      game = mod.default(ctx);
+      if (params.has('debug')) window.__game = game; // 給 tests/autoplay.js 用
+      $('loading').hidden = true;
+    } catch (err) {
+      console.error(err);
+      if (mine === run) $('loading').textContent = '載入失敗，檢查網路後按「重來」。';
+    }
+  }
+
+  function locate(e) {
+    const r = canvas.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (p.down || e.button > 0) return;
+    e.preventDefault();
+    audio.unlock();
+    canvas.setPointerCapture?.(e.pointerId);
+    [p.x, p.y] = locate(e);
+    Object.assign(p, { down: true, inside: true, id: e.pointerId, touch: e.pointerType === 'touch' });
+    p.segs.push([p.x, p.y, p.x, p.y]);
+    if (!finished) game?.down?.(p);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (p.down && e.pointerId !== p.id) return;
+    const [x, y] = locate(e);
+    p.inside = true;
+    p.touch = e.pointerType === 'touch';
+    if (p.down) p.segs.push([p.x, p.y, x, y]);
+    p.dx = x - p.x;
+    p.dy = y - p.y;
+    p.x = x;
+    p.y = y;
+    if (!finished) game?.move?.(p);
+  });
+  const release = (e) => {
+    if (!p.down || e.pointerId !== p.id) return;
+    p.down = false;
+    if (!finished) game?.up?.(p);
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerleave', () => { if (!p.down) p.inside = false; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    if (game) {
+      if (p.down && !p.segs.length) p.segs.push([p.x, p.y, p.x, p.y]);
+      const travelled = p.segs.reduce((s, [a, b, c, d]) => s + Math.hypot(c - a, d - b), 0);
+      p.speed += (travelled / dt - p.speed) * 0.3;
+      game.update?.(dt, p);
+      fx.update(dt);
+      g.setTransform(scale, 0, 0, scale, 0, 0);
+      g.clearRect(0, 0, W, H);
+      game.draw(g);
+      fx.draw(g);
+      const tool = finished ? null : game.cursor;
+      const showTool = tool && (p.touch ? p.down : p.inside);
+      canvas.style.cursor = finished ? 'default' : tool ? 'none' : game.css || 'pointer';
+      if (showTool && cursors.has(tool)) {
+        const wob = p.down ? Math.sin(now / 28) * 2.5 : 0;
+        const k = 1.15;
+        g.drawImage(cursors.get(tool), p.x - 16 * k + wob, p.y - 16 * k, 128 * k, 128 * k);
+      }
+    }
+    p.segs = [];
+    audio.frame();
+    requestAnimationFrame(frame);
+  }
+
+  const setMuteLabel = () => {
+    $('mute').textContent = audio.muted ? '聲音：關' : '聲音：開';
+    $('mute').setAttribute('aria-pressed', String(audio.muted));
+  };
+  setMuteLabel();
+  $('mute').addEventListener('click', () => {
+    audio.setMute(!audio.muted);
+    store.mute = audio.muted;
+    setMuteLabel();
+  });
+  $('restart').addEventListener('click', () => load(level));
+  $('again').addEventListener('click', () => load(level));
+  $('next').addEventListener('click', () => load((level + 1) % meta.levels.length));
+  $('hint').addEventListener('click', () => { if (!finished) game?.hint?.(); });
+  $('levels').replaceChildren(...meta.levels.map((name, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', () => load(i));
+    return b;
+  }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) audio.silence(); });
+  new ResizeObserver(fit).observe(canvas);
+
+  const cat = CATEGORIES.find((c) => c.id === meta.cat);
+  const same = gamesIn(meta.cat).filter((x) => x.id !== meta.id);
+  const others = GAMES.filter((x) => x.cat !== meta.cat);
+  const mix = [...same, ...rng(Date.now()).shuffle(others)].slice(0, 6);
+  $('more-title').textContent = `更多${cat.name}和其他遊戲`;
+  $('more').replaceChildren(...mix.map((x) => gameTile(x)));
+
+  await load(level);
+  requestAnimationFrame(frame);
+}
