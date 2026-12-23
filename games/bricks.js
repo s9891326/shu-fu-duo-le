@@ -79,9 +79,9 @@ export default function bricks(ctx) {
     }
   }
   function smash(b) {
-    dry = 0;
     b.hit = 1;
-    if (b.max === 99) { ctx.audio.hit({ f: 2600, q: 5, t: 0.06, gain: 0.35 }); return; }
+    if (b.max === 99) { ctx.audio.hit({ f: 2600, q: 5, t: 0.06, gain: 0.35 }); return; } // 打到鐵塊不算有進展
+    dry = 0;
     b.hp -= fire ? 3 : 1;
     combo++;
     ctx.audio.tone({ f: 420 * 2 ** (Math.min(combo, 24) / 12), t: 0.07, gain: 0.2, type: 'triangle' });

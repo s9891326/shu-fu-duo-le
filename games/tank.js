@@ -21,8 +21,8 @@ export default function tank(ctx) {
   const solid = (c, q) => !has(c, q) || map[q][c] === 'brick' || map[q][c] === 'steel' || (c === BASE[0] && q === BASE[1]);
   const me = Object.assign(new Walker(4, 10), { face: [0, -1], cool: 0 });
   let foes = [];
-  const total = rampInt(lv, 4, 16);
-  const most = rampInt(lv, 2, 4);
+  const total = rampInt(lv, 4, 13);
+  const most = rampInt(lv, 2, 3);
   let left = total;
   let killed = 0;
   let wait = 0.3;
@@ -32,13 +32,13 @@ export default function tank(ctx) {
   let clock = 0;
   let over = false;
   let hold = 0;
-  let pig = 3; // 撲滿可以挨幾下
+  let pig = 5; // 撲滿可以挨幾下
   const stick = new Stick();
   const busy = (c, q, self) => [me, ...foes].some((o) => o !== self && ((o.c === c && o.r === q) || (o.next[0] === c && o.next[1] === q)));
   ctx.say('方向鍵開車、空白鍵開砲；手機按住拖著走會自動開砲。守住小豬撲滿，把敵方坦克全部打掉。');
   function fire(q, mine) {
     if (q.cool > 0 || over) return;
-    q.cool = mine ? 0.42 : r.range(1.1, 2.2) * ramp(lv, 1.25, 0.8);
+    q.cool = mine ? 0.42 : r.range(1.1, 2.2) * ramp(lv, 1.5, 1.05);
     const [x, y] = grid.mid(...q.at);
     shots.push({ x: x + q.face[0] * 30, y: y + q.face[1] * 30, d: q.face, mine, v: mine ? 480 : ramp(lv, 230, 320) });
     ctx.audio.hit({ f: mine ? 900 : 500, q: 1, t: 0.1, gain: mine ? 0.4 : 0.2 });
@@ -147,7 +147,7 @@ export default function tank(ctx) {
       const angle = ([x, y]) => Math.atan2(y, x) + Math.PI / 2;
       map.forEach((row, q) => row.forEach((v, c) => { if (v && v !== 'bush') pic(g, ctx.img(`tank/${v}.svg`), ...grid.mid(c, q), s); }));
       pic(g, ctx.img('tank/base.svg'), ...grid.mid(...BASE), 58);
-      hearts(g, 40, 690, pig, 3, 30);
+      hearts(g, 40, 690, pig, 5, 30);
       if (lives && !blink(safe, clock)) pic(g, ctx.img('tank/me.svg'), ...grid.mid(...me.at), 54, { a: angle(me.face) });
       for (const q of foes) pic(g, ctx.img(`tank/foe-${q.kind}.svg`), ...grid.mid(...q.at), 54 * Math.min(1, 0.3 + (clock - q.born) * 2), { a: angle(q.face) });
       for (const o of shots) { g.fillStyle = '#12343B'; g.beginPath(); g.arc(o.x, o.y, 9, 0, TAU); g.fill(); g.fillStyle = o.mine ? '#FFCF33' : '#FF7A6B'; g.beginPath(); g.arc(o.x, o.y, 6, 0, TAU); g.fill(); }
