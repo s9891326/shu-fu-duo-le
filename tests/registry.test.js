@@ -44,7 +44,7 @@ const none = { passed: {}, events: [] };
 const ten = Array.from({ length: 10 }, (_, i) => i);
 assert.deepEqual(won(none), []);
 assert.deepEqual(won({ passed: { teeth: [0] }, events: [] }), ['first']);
-assert.deepEqual(won({ passed: { soap: ten }, events: ['slip'] }), ['first', 'ten', 'master-soap', 'slip']);
+assert.deepEqual(won({ passed: { soap: ten }, events: ['slip'] }), ['first', 'ten', 'expert', 'master-soap', 'slip']);
 assert.equal(won({ passed: Object.fromEntries(GAMES.map((g) => [g.id, ten])), events: BADGES.map((b) => b.id) }).length, BADGES.length, '全破之後要拿得到每一枚');
 // 每個「特別時刻」都真的有程式會觸發
 const code = [...readdirSync(new URL('games', root)).filter((f) => f !== 'badges.js').map((f) => `games/${f}`), 'js/play.js', 'js/lobby.js'].map((f) => readFileSync(new URL(f, root), 'utf8')).join('');

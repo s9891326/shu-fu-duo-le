@@ -12,6 +12,14 @@ const milestone = (id, name, n, icon) => ({
   id, name, icon, group: '一步一步', how: n === 1 ? '過第一關' : `累積過 ${n} 關`,
   progress: (s) => [Math.min(sum(s), n), n],
 });
+const tried = (id, name, n, icon) => ({
+  id, name, icon, group: '一步一步', how: `${n} 款遊戲都過過關`,
+  progress: (s) => [Math.min(GAMES.filter((g) => cleared(s, g.id)).length, n), n],
+});
+const mastered = (id, name, n, icon) => ({
+  id, name, icon, group: '一步一步', how: n === 1 ? '把任何一款遊戲全部過關' : `把 ${n} 款遊戲全部過關`,
+  progress: (s) => [Math.min(GAMES.filter((g) => cleared(s, g.id) >= g.levels.length).length, n), n],
+});
 const moment = (id, name, how, icon) => ({
   id, name, how, icon, group: '特別時刻', progress: (s) => [s.events.includes(id) ? 1 : 0, 1],
 });
@@ -20,8 +28,17 @@ export const BADGES = [
   milestone('first', '舒服的第一步', 1, 'ui/mascot.svg'),
   milestone('ten', '越弄越順', 10, 'tools/brush.svg'),
   milestone('thirty', '手感來了', 30, 'tools/hand.svg'),
+  milestone('hundred', '一百次舒服', 100, 'ui/mascot-happy.svg'),
+  milestone('two-hundred', '停不下手', 200, 'tools/foam.svg'),
   milestone('half', '剛好一半', Math.round(ALL / 2), 'tools/towel.svg'),
+  milestone('six-hundred', '老師傅', 600, 'tools/spatula.svg'),
   milestone('everything', '全部都舒服了', ALL, 'ui/mascot-happy.svg'),
+  tried('taste', '什麼都想試', 10, 'ui/cat-fair.svg'),
+  tried('regular', '熟客', 30, 'ui/cat-make.svg'),
+  tried('explorer', '逛了大半圈', 60, 'ui/cat-think.svg'),
+  mastered('expert', '第一個拿手絕活', 1, 'ui/cat-sport.svg'),
+  mastered('experts', '十項全能', 10, 'ui/cat-board.svg'),
+  mastered('master', '沒在怕的', 30, 'ui/cat-arcade.svg'),
   {
     id: 'sampler', name: '每一款都摸過', how: '每款遊戲都至少過一關', icon: 'ui/favicon.svg', group: '一步一步',
     progress: (s) => [GAMES.filter((g) => cleared(s, g.id)).length, GAMES.length],
@@ -32,7 +49,7 @@ export const BADGES = [
     progress: (s) => [gamesIn(c.id).filter((g) => cleared(s, g.id)).length, gamesIn(c.id).length],
   })),
   ...GAMES.map((g) => ({
-    id: `master-${g.id}`, name: g.badge, how: g.named ? `${g.name}每個難度都過` : `${g.name}十關全過`, icon: thumbOf(g), photo: true, group: '拿手絕活',
+    id: `master-${g.id}`, name: g.badge, how: g.named ? `${g.name}每個難度都過` : `${g.name}十關全過`, icon: thumbOf(g), photo: true, group: `拿手絕活・${CATEGORIES.find((c) => c.id === g.cat).name}`,
     progress: (s) => [cleared(s, g.id), g.levels.length],
   })),
   moment('sign', '招牌亮了', '把遊戲區的招牌擦乾淨', 'tools/squeegee.svg'),

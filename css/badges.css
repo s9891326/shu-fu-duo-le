@@ -15,3 +15,4 @@
 @media (max-width: 520px) {
   .medals { grid-template-columns: 1fr 1fr; }
 }
+.group h2 small { margin-left: 6px; font-size: 18px; opacity: .7; }
