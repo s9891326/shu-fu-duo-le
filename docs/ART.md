@@ -200,3 +200,45 @@
 - `eggs/egg.webp`、`ouch.webp`、`flag.webp`：224×224，洋紅底去背後裁成正方形
 - `eggs/bg.webp`：1152×864，簡單用；`eggs/bg-wide.webp`：同一張，把曬衣繩移到兩側 50px 內，中級和困難用
 - `thumbs/eggs.webp`：800×600。縮圖不是 SVG 時，在 `registry.js` 寫 `thumb`
+
+## 第六批（50 款經典遊戲，2026-12-23）
+
+風格、色票、檔案限制同上，全部是手寫 SVG。`thumbs/*.svg` 一律 400×300 滿版、主體大而清楚、不寫字。其餘除了註明「滿版」都是透明底，主體占滿畫布、四周留 2px；「俯視、頭朝上」表示程式會自己旋轉。角色要圓滾滾、有表情，縮到 40px 仍認得出來。不要模仿任何現有遊戲的角色造型。
+
+### Q 組（動動腦、分類圖示）
+
+- `ui/cat-board.svg`（棋子配撲克牌）、`ui/cat-sport.svg`（球配獎盃）：尺寸同其他 `ui/cat-*.svg`。
+- 80×80：`sokoban/box.svg` 木箱、`sokoban/done.svg` 同款木箱但發亮有打勾、`sokoban/wall.svg` 石磚（滿版不透明、可無縫並排）、`sokoban/man.svg` 戴工作帽的貓搬運工（正面）。
+- `maze/mouse.svg`、`maze/cheese.svg`：60×60，老鼠朝右、起司。
+- `simon/bg.svg`：960×720 滿版，深色舞台，中央素淨。
+- 縮圖：sudoku 數獨（數字可畫成路徑）、twenty48（疊加的彩色方塊）、sokoban、nonogram（格子拼出愛心）、slide15 滑塊、lights 亮暗燈泡格、hanoi 三根柱子圓盤、memory 翻牌、flow 同色圓點連線、simon 四色燈盤、guess 密碼鎖加問號、peg 孔明棋彈珠、match3 三顆水果連線、maze 老鼠走迷宮、flood 色塊被顏料淹過。
+
+### R 組（下棋打牌、運動場縮圖與素材）
+
+- 縮圖（下棋打牌）：gomoku 五顆黑棋連線、tictac 圈圈叉叉、connect4 直立四子棋架、reversi 黑白棋翻面、checkers 西洋跳棋疊成王、dots 點格棋畫線、battleship 海面格子與戰艦、darkchess 半翻開的圓形木頭棋子、klondike 撲克牌疊列、freecell 撲克牌與四個空格、pyramid 牌疊成金字塔、blackjack 一張 A 和一張 J 與籌碼。
+- 縮圖（運動場）：pong 桌球拍與球、hockey 桌上曲棍球、penalty 守門員撲球、hoops 投籃進框、archery 箭插紅心、bowling 球撞倒球瓶、pool 撞球檯、golf 小白球滾向洞口旗子。
+- `penalty/bg.svg`：960×720 滿版，足球場面對球門：天空與觀眾 y 0–150；白色球門框架外緣 x 200–760、y 150–420（內有網子）；草地 y 420–720。
+- `penalty/keeper.svg` 160×200 戴手套的熊守門員站姿；`penalty/dive.svg` 220×160 同一隻往右飛撲；`penalty/ball.svg` 80×80 足球。
+- `hoops/ball.svg` 80×80 籃球；`hoops/bg.svg` 960×720 滿版，傍晚的社區籃球場，中央素淨，地面線 y 620，不要畫籃框。
+- `bowling/pin.svg` 60×130 球瓶，底部貼 y 128；`bowling/ball.svg` 100×100。
+- `archery/bg.svg` 960×720 滿版，草原射箭場，中央素淨，不要畫靶；`archery/bow.svg` 160×160，弓朝上，弦在下方。
+
+### S 組（拚一下 1）
+
+- `pac/open.svg`、`pac/shut.svg`：60×60，一顆會吃東西的包子（圓形、有眼睛和腮紅），臉朝右，張嘴與閉嘴。`pac/ghost-1.svg`～`ghost-4.svg`：60×60，四隻不同顏色與造型的小妖怪（辣椒、茄子、洋蔥、青椒），正面。`pac/scared.svg`：60×60 發抖的藍色小妖怪。
+- `invade/alien-1.svg`～`alien-3.svg` 80×60 三種外星生物、`invade/ship.svg` 80×60 砲台（朝上）、`invade/ufo.svg` 110×50。
+- `plane/bg.svg` 960×720 滿版，俯視海洋與小島，低對比。`plane/me.svg` 90×90 俯視、頭朝上的紅色小飛機；`plane/foe-1.svg`～`foe-3.svg` 80×80 俯視、頭朝下的敵機（小、快、重裝）；`plane/boss.svg` 260×160 俯視、頭朝下的大飛船。
+- `rocks/bg.svg` 960×720 滿版深色星空；`rocks/ship.svg` 70×70 俯視、頭朝上的太空船；`rocks/rock-1.svg`～`rock-3.svg` 120×120 隕石。
+- `flappy/bird.svg` 80×70 飛行中的小雞朝右；`flappy/bg.svg` 960×720 滿版藍天白雲與遠方小鎮，左右可無縫連接。
+- `dino/run-1.svg`、`run-2.svg` 100×100 小恐龍朝右跑步兩格、`dino/duck.svg` 120×60 蹲低跑、`dino/cactus.svg` 60×90、`dino/bird.svg` 80×50 朝左飛的翼龍。
+- 縮圖：tetris 彩色方塊落下、pac、invade、plane、rocks、flappy、dino、jumper 青蛙跳上一層層平台。
+
+### T 組（拚一下 2）
+
+- `lander/ship.svg` 80×80 登月小艇（直立）；`lander/bg.svg` 960×720 滿版太空與地球，不要畫地面。
+- `bomber/hero.svg` 60×60 戴頭盔的兔子（正面）、`bomber/foe-1.svg`、`foe-2.svg` 60×60 小怪物、`bomber/bomb.svg` 60×60、`bomber/wall.svg` 60×60 石柱（滿版不透明）、`bomber/crate.svg` 60×60 木箱（滿版不透明）、`bomber/door.svg` 60×60 出口、`bomber/fire.svg` 與 `bomber/more.svg` 50×50 道具（火焰變大、炸彈加一）。
+- `tank/me.svg`、`tank/foe-1.svg`、`tank/foe-2.svg` 60×60 俯視、砲管朝上；`tank/brick.svg`、`tank/steel.svg`、`tank/bush.svg` 60×60（滿版、可並排，bush 透明底）；`tank/base.svg` 60×60 要保護的小豬撲滿。
+- `catch/bg.svg` 960×720 滿版雞舍，y 130 有一根橫的木棲架橫貫全寬，下方素淨，地面線 y 660；`catch/hen.svg` 110×100 母雞正面；`catch/basket.svg` 150×100；`catch/egg.svg`、`catch/gold.svg` 50×60 蛋與金蛋；`catch/poop.svg` 50×50 可愛的便便。
+- `racer/bg.svg` 960×720 滿版：中央 x 220–740 是素淨的柏油路（不要畫車道線），兩側草地，上下可無縫連接；`racer/me.svg` 80×140 俯視、頭朝上的紅色賽車；`racer/foe-1.svg`～`foe-4.svg` 80×140 俯視、頭朝上的各種車；`racer/oil.svg` 80×60 油漬；`racer/coin.svg` 50×50 金幣。
+- `typing/bg.svg` 960×720 滿版雨天窗外的小鎮，低對比；`typing/drop.svg` 90×100 大水滴，中央素淨。
+- 縮圖：lander、bomber、racer、tank、catch、piano 黑白琴鍵方塊落下、typing 字母雨滴。

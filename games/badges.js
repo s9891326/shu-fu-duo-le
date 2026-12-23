@@ -6,7 +6,7 @@ import { CATEGORIES, GAMES, gamesIn, thumbOf } from './registry.js';
 const cleared = (s, id) => (s.passed[id] || []).length;
 const sum = (s) => GAMES.reduce((n, g) => n + cleared(s, g.id), 0);
 const ALL = GAMES.reduce((n, g) => n + g.levels.length, 0);
-const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落', think: '腦袋轉開了', fair: '夜市常客', make: '手作達人', arcade: '輸贏都過癮' };
+const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落', think: '腦袋轉開了', fair: '夜市常客', make: '手作達人', arcade: '輸贏都過癮', board: '棋逢敵手', sport: '全能選手' };
 
 const milestone = (id, name, n, icon) => ({
   id, name, icon, group: '一步一步', how: n === 1 ? '過第一關' : `累積過 ${n} 關`,
@@ -54,5 +54,10 @@ export const BADGES = [
   moment('ouch', '隔空都會痛', '踩蛋蛋時踩到蛋蛋', 'eggs/ouch.webp'),
   moment('chain', '一顆接一顆', '合水果連合四次', 'merge/m-3.svg'),
   moment('ringer', '老闆臉都綠了', '套圈圈連中四個', 'ring/bottle-1.svg'),
+  moment('least', '一步都不多', '河內塔用最少步數搬完', 'thumbs/hanoi.svg'),
+  moment('photo', '照相機記憶', '翻牌記憶連續配對五次', 'thumbs/memory.svg'),
+  moment('psychic', '通靈了', '猜數字四次以內猜中', 'thumbs/guess.svg'),
+  moment('cascade', '停不下來', '水果消消樂連鎖四次', 'merge/m-5.svg'),
+  moment('spare', '精打細算', '水果消消樂過關時還剩八步以上', 'merge/m-7.svg'),
   moment('golden', '顆顆金黃', '章魚燒攤過關，而且一顆都沒焦', 'takoyaki/boat.svg'),
 ];

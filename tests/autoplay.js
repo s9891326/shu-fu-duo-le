@@ -59,7 +59,24 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
     while (!stop()) await drag(snake(x0, y0, x1, y1, gap * (1 - level * 0.045), speed, hold), stop);
   };
   if (window.__game.timed) await tap(480, 300); // 按一下才開始
-  if (AREAS[id]) {
+  if (window.__game.bot) {
+    // 遊戲自己會玩：bot() 回傳下一個動作
+    let held = [];
+    const press = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
+    while (!stop()) {
+      const a = window.__game.bot();
+      if (a?.hold) {
+        for (const c of held) if (!a.hold.includes(c)) press('keyup', c);
+        for (const c of a.hold) if (!held.includes(c)) press('keydown', c);
+        held = a.hold;
+      }
+      if (a?.key) { press('keydown', a.key); press('keyup', a.key); }
+      if (a?.move) send('pointermove', ...a.move);
+      if (a?.tap) await tap(...a.tap);
+      if (a?.drag) await drag(a.drag.flatMap((q, i) => (i ? line(a.drag[i - 1], q, a.n || 3).slice(1) : [q])));
+      await tick();
+    }
+  } else if (AREAS[id]) {
     await sweep(id);
   } else if (id === 'tiles') {
     const { list, ox, oy, size, fits } = state();
