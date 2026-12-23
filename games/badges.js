@@ -59,5 +59,7 @@ export const BADGES = [
   moment('psychic', '通靈了', '猜數字四次以內猜中', 'thumbs/guess.svg'),
   moment('cascade', '停不下來', '水果消消樂連鎖四次', 'merge/m-5.svg'),
   moment('spare', '精打細算', '水果消消樂過關時還剩八步以上', 'merge/m-7.svg'),
+  moment('pawn', '小兵立大功', '暗棋用兵或卒吃掉將帥', 'thumbs/darkchess.svg'),
+  moment('natural', '黑傑克', '21 點頭兩張就湊成 21', 'thumbs/blackjack.svg'),
   moment('golden', '顆顆金黃', '章魚燒攤過關，而且一顆都沒焦', 'takoyaki/boat.svg'),
 ];
