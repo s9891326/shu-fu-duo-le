@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>舒服多了｜療癒小遊戲區</title>
-<meta name="description" content="洗牙、洗車、撕保護膜、夾娃娃、撈金魚、搖飲料。22 款不催人的小遊戲，弄到順眼為止。免費、免登入、點了就玩。">
+<meta name="description" content="洗牙、洗車、撈金魚、章魚燒、下樓梯、挖金礦。32 款小遊戲，想放鬆或想拚一下都有。免費、免登入、點了就玩。">
 <meta property="og:title" content="舒服多了｜療癒小遊戲區">
-<meta property="og:description" content="洗牙、洗車、撕保護膜、夾娃娃、撈金魚、搖飲料。點了就玩。">
+<meta property="og:description" content="洗牙、洗車、撈金魚、章魚燒、下樓梯、挖金礦。點了就玩。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1F7A55">
 <link rel="icon" href="assets/ui/favicon.svg" type="image/svg+xml">
@@ -18,15 +18,18 @@
 <link rel="stylesheet" href="css/lobby.css?v=d2d1c55b">
 <script type="importmap">{
  "imports": {
-  "./games/badges.js": "./games/badges.js?v=acf800e4",
+  "./games/badges.js": "./games/badges.js?v=987cc624",
   "./games/books.js": "./games/books.js?v=92c7cbd7",
   "./games/bubble.js": "./games/bubble.js?v=bcd591a3",
   "./games/car.js": "./games/car.js?v=c9f51afa",
   "./games/claw.js": "./games/claw.js?v=56bb4bcc",
   "./games/drink.js": "./games/drink.js?v=906868f7",
   "./games/frames.js": "./games/frames.js?v=f592e52a",
+  "./games/fruit.js": "./games/fruit.js?v=8b865c9f",
   "./games/goldfish.js": "./games/goldfish.js?v=3722027d",
   "./games/lawn.js": "./games/lawn.js?v=53cbba2a",
+  "./games/mahjong.js": "./games/mahjong.js?v=907dd176",
+  "./games/miner.js": "./games/miner.js?v=5882136b",
   "./games/onestroke.js": "./games/onestroke.js?v=5f06d3ec",
   "./games/pachinko.js": "./games/pachinko.js?v=f41cbedf",
   "./games/pancake.js": "./games/pancake.js?v=ddc1582d",
@@ -35,18 +38,26 @@
   "./games/peel.js": "./games/peel.js?v=cfd26d35",
   "./games/pipes.js": "./games/pipes.js?v=a7b15faf",
   "./games/pores.js": "./games/pores.js?v=a9c9c685",
-  "./games/registry.js": "./games/registry.js?v=b16be7ce",
+  "./games/registry.js": "./games/registry.js?v=9cd8bdac",
   "./games/rug.js": "./games/rug.js?v=4fc2271c",
+  "./games/shooter.js": "./games/shooter.js?v=8a6f7fcb",
   "./games/slime.js": "./games/slime.js?v=35ac90c4",
   "./games/soap.js": "./games/soap.js?v=1573f8cd",
+  "./games/spot.js": "./games/spot.js?v=614aa4cb",
+  "./games/stairs.js": "./games/stairs.js?v=69527114",
+  "./games/takoyaki.js": "./games/takoyaki.js?v=ac938173",
   "./games/teeth.js": "./games/teeth.js?v=71f4420b",
   "./games/tiles.js": "./games/tiles.js?v=b68a9e03",
+  "./games/tower.js": "./games/tower.js?v=a19baaa9",
   "./games/water.js": "./games/water.js?v=59c13511",
+  "./games/whack.js": "./games/whack.js?v=60b88ebd",
+  "./games/yard.js": "./games/yard.js?v=390ec3b2",
   "./js/badges-page.js": "./js/badges-page.js?v=9973341b",
-  "./js/core/audio.js": "./js/core/audio.js?v=b8a7b1f5",
+  "./js/core/audio.js": "./js/core/audio.js?v=008680e2",
   "./js/core/badges.js": "./js/core/badges.js?v=4d90166c",
   "./js/core/cleaner.js": "./js/core/cleaner.js?v=b8156acb",
   "./js/core/fx.js": "./js/core/fx.js?v=94e37b20",
+  "./js/core/hud.js": "./js/core/hud.js?v=9b009555",
   "./js/core/layer.js": "./js/core/layer.js?v=0e0dd3ab",
   "./js/core/scene.js": "./js/core/scene.js?v=6b1f3bf2",
   "./js/core/store.js": "./js/core/store.js?v=d601fdb9",
@@ -55,7 +66,7 @@
   "./js/core/util.js": "./js/core/util.js?v=f6027780",
   "./js/core/wish.js": "./js/core/wish.js?v=eefbf0bd",
   "./js/lobby.js": "./js/lobby.js?v=80f43a67",
-  "./js/play.js": "./js/play.js?v=85304c62"
+  "./js/play.js": "./js/play.js?v=3e67fa89"
  }
 }</script>
 </head>
@@ -79,7 +90,7 @@
   <main>
     <form class="search" role="search" id="search">
       <label for="q">找遊戲</label>
-      <input id="q" type="search" placeholder="牙齒、泡泡、整理" autocomplete="off">
+      <input id="q" type="search" placeholder="牙齒、麻將、夜市" autocomplete="off">
     </form>
     <div id="sections"></div>
     <p class="empty" id="empty" hidden>沒有這款遊戲。換個詞找，或按「隨便來一款」。</p>
@@ -87,7 +98,7 @@
 </div>
 
 <footer>
-  <p>沒有計時，也沒有排名，想停就停。</p>
+  <p>想放鬆就去刷洗、排整齊；想刺激就去拚一下。沒有排名，也不用簽到，想停就停。</p>
   <p>這裡是紓壓用的小遊戲，不能代替治療。如果強迫症狀已經影響生活，請找身心科或心理師聊聊。台灣可以撥 1925 安心專線，24 小時免費。</p>
 </footer>
 

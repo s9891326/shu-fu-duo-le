@@ -6,7 +6,7 @@ import { CATEGORIES, GAMES, gamesIn } from './registry.js';
 const cleared = (s, id) => (s.passed[id] || []).length;
 const sum = (s) => GAMES.reduce((n, g) => n + cleared(s, g.id), 0);
 const ALL = GAMES.reduce((n, g) => n + g.levels.length, 0);
-const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落', think: '腦袋轉開了', fair: '夜市常客', make: '手作達人' };
+const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落', think: '腦袋轉開了', fair: '夜市常客', make: '手作達人', arcade: '輸贏都過癮' };
 
 const milestone = (id, name, n, icon) => ({
   id, name, icon, group: '一步一步', how: n === 1 ? '過第一關' : `累積過 ${n} 關`,
@@ -46,4 +46,10 @@ export const BADGES = [
   moment('undo', '反悔也可以', '按一次「反悔一步」', 'thumbs/parking.svg'),
   moment('miss', '再來一次就好', '夾娃娃夾空或滑掉一次', 'claw/doll-1.svg'),
   moment('torn', '老闆再一支', '撈金魚撈到紙網破掉', 'goldfish/fish-1.svg'),
+  moment('retry', '不服氣', '輸了之後按「再試一次」', 'ui/cat-arcade.svg'),
+  moment('blast', '捨得放手', '挖金礦時用炸藥炸掉太重的東西', 'miner/rock.svg'),
+  moment('combo', '一刀四顆', '切水果時一刀切開四顆以上', 'fruit/c-1.svg'),
+  moment('avalanche', '整片掉下來', '泡泡射手一次掉下十顆以上', 'shooter/ball-1.svg'),
+  moment('perfect', '絲毫不差', '疊高樓連續五次剛剛好', 'tower/floor-1.svg'),
+  moment('golden', '顆顆金黃', '章魚燒攤過關，而且一顆都沒焦', 'takoyaki/boat.svg'),
 ];

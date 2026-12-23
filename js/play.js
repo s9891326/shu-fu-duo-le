@@ -3,6 +3,7 @@ import { event, review } from './core/badges.js';
 import { Audio } from './core/audio.js';
 import { Fx } from './core/fx.js';
 import { store } from './core/store.js';
+import { shade, text } from './core/hud.js';
 import { gameTile } from './core/tile.js';
 import { W, H, clamp, loadImage, rasterize, rng } from './core/util.js';
 
@@ -38,6 +39,8 @@ async function start() {
   let level = Number.isNaN(asked) ? Math.max(0, firstOpen) : clamp(asked - 1, 0, meta.levels.length - 1);
   let run = 0;
   let finished = false;
+  let lost = false;
+  let idle = false; // 有時間壓力的遊戲，按一下才開始
   let scale = 1;
   let narrow = false;
   let lastSay = '';
@@ -65,7 +68,7 @@ async function start() {
   }
 
   const ctx = {
-    W, H, audio, fx,
+    W, H, audio, fx, keys: new Set(),
     get level() { return level; },
     get scale() { return scale; },
     img: null,
@@ -97,12 +100,12 @@ async function start() {
         else li.removeAttribute('aria-current');
       });
     },
-    finish() {
+    finish(words = '全部弄好了。') {
       if (finished) return;
       finished = true;
       [...$('steps').children].forEach((li) => { li.classList.add('done'); li.removeAttribute('aria-current'); });
       ctx.setProgress(1);
-      ctx.say('全部弄好了。');
+      ctx.say(words);
       audio.done();
       store.pass(meta.id, level);
       markLevels();
@@ -115,10 +118,32 @@ async function start() {
         $('finish-next').textContent = last
           ? '最難的一關也過了，今天可以好好休息。'
           : `第 ${level + 2} 關是「${meta.levels[level + 1]}」，要停在這裡也很好。`;
+        $('finish-title').textContent = '舒服多了';
+        $('finish-face').src = 'assets/ui/mascot-happy.svg';
         $('next').textContent = last ? '回第 1 關' : '下一關';
+        $('again').hidden = false;
         $('finish').hidden = false;
         $('panel').classList.add('over');
       }, 1500);
+    },
+    // 會輸的遊戲用：words 說明怎麼輸的，按一下就能馬上再來
+    fail(words) {
+      if (finished) return;
+      finished = true;
+      lost = true;
+      ctx.say(words);
+      audio.fail();
+      const mine = run;
+      setTimeout(() => {
+        if (mine !== run) return;
+        $('finish-title').textContent = '差一點點';
+        $('finish-next').textContent = words;
+        $('finish-face').src = 'assets/ui/mascot.svg';
+        $('next').textContent = '再試一次';
+        $('again').hidden = true;
+        $('finish').hidden = false;
+        $('panel').classList.add('over');
+      }, 900);
     },
   };
 
@@ -138,7 +163,9 @@ async function start() {
     const mine = ++run;
     level = lv;
     finished = false;
+    lost = false;
     game = null;
+    ctx.keys.clear();
     audio.silence();
     fx.list = [];
     $('finish').hidden = true;
@@ -165,8 +192,11 @@ async function start() {
       ctx.rand = rng((Date.now() ^ (lv * 7919)) >>> 0);
       // 上一局排好的收尾如果晚到，不能算到這一局頭上
       const own = Object.create(ctx);
-      own.finish = () => { if (mine === run) ctx.finish(); };
+      own.finish = (words) => { if (mine === run) ctx.finish(words); };
+      own.fail = (words) => { if (mine === run) ctx.fail(words); };
       game = mod.default(own);
+      idle = Boolean(game.timed);
+      $('hint').hidden = !game.hint;
       $('undo').hidden = !game.undo;
       if (params.has('debug')) window.__game = game; // 給 tests/autoplay.js 用
       $('loading').hidden = true;
@@ -217,6 +247,7 @@ async function start() {
     canvas.setPointerCapture?.(e.pointerId);
     [p.x, p.y] = locate(e);
     Object.assign(p, { down: true, inside: true, id: e.pointerId, touch: e.pointerType === 'touch' });
+    if (idle) { idle = false; audio.click(); return; }
     p.segs.push([p.x, p.y, p.x, p.y]);
     if (playing()) game?.down?.(p);
   });
@@ -242,6 +273,22 @@ async function start() {
   canvas.addEventListener('pointerleave', () => { if (!p.down) p.inside = false; });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+  // 鍵盤：遊戲用 keys 列出要用的鍵，key(code) 收到按下的瞬間，按住的在 ctx.keys
+  window.addEventListener('keydown', (e) => {
+    if (!game?.keys?.includes(e.code) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space' && e.target.closest?.('button, a, input')) return;
+    e.preventDefault();
+    if (e.repeat || !playing()) return;
+    audio.unlock();
+    if (idle) { idle = false; return; }
+    ctx.keys.add(e.code);
+    game.key?.(e.code);
+  });
+  window.addEventListener('keyup', (e) => {
+    if (ctx.keys.delete(e.code) && playing()) game?.keyUp?.(e.code);
+  });
+  window.addEventListener('blur', () => ctx.keys.clear());
+
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
@@ -250,15 +297,20 @@ async function start() {
       if (p.down && !p.segs.length) p.segs.push([p.x, p.y, p.x, p.y]);
       const travelled = p.segs.reduce((s, [a, b, c, d]) => s + Math.hypot(c - a, d - b), 0);
       p.speed += (travelled / dt - p.speed) * 0.3;
-      game.update?.(dt, p);
+      if (!idle) game.update?.(dt, p);
       fx.update(dt);
       g.setTransform(scale, 0, 0, scale, 0, 0);
       g.clearRect(0, 0, W, H);
       game.draw(g);
       fx.draw(g);
+      if (idle) {
+        shade(g);
+        text(g, p.touch ? '點一下開始' : '按一下開始', W / 2, H / 2, { size: 64 });
+        text(g, `第 ${level + 1} 關　${meta.levels[level]}`, W / 2, H / 2 + 62, { size: 30 });
+      }
       const tool = playing() ? game.cursor : null;
-      const showTool = tool && (p.touch ? p.down : p.inside);
-      const cursor = !playing() ? 'default' : tool ? 'none' : game.css || 'pointer';
+      const showTool = tool && !idle && (p.touch ? p.down : p.inside);
+      const cursor = !playing() ? 'default' : idle ? 'pointer' : tool ? 'none' : game.css || 'pointer';
       if (cursor !== lastCursor) canvas.style.cursor = lastCursor = cursor;
       if (showTool && cursors.has(tool)) {
         const wob = p.down ? Math.sin(now / 28) * 2.5 : 0;
@@ -283,7 +335,10 @@ async function start() {
   });
   $('restart').addEventListener('click', restart);
   $('again').addEventListener('click', () => load(level));
-  $('next').addEventListener('click', () => load((level + 1) % meta.levels.length));
+  $('next').addEventListener('click', () => {
+    if (lost) event('retry');
+    load(lost ? level : (level + 1) % meta.levels.length);
+  });
   $('hint').addEventListener('click', () => {
     if (!playing()) return;
     game?.hint?.();
@@ -291,7 +346,7 @@ async function start() {
   });
   $('undo').addEventListener('click', () => { if (!finished) game?.undo?.(); });
   // 過關後選擇回大廳也值得一枚成就
-  document.querySelector('.bar-home').addEventListener('click', () => { if (finished) store.happen('stop'); });
+  document.querySelector('.bar-home').addEventListener('click', () => { if (finished && !lost) store.happen('stop'); });
   review();
   $('levels').replaceChildren(...meta.levels.map((name, i) => {
     const b = document.createElement('button');
@@ -301,7 +356,11 @@ async function start() {
     b.addEventListener('click', () => load(i));
     return b;
   }));
-  document.addEventListener('visibilitychange', () => { if (document.hidden) audio.silence(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    audio.silence();
+    if (game?.timed && !finished) idle = true;
+  });
   new ResizeObserver(fit).observe(canvas);
 
   const cat = CATEGORIES.find((c) => c.id === meta.cat);

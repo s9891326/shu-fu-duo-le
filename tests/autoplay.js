@@ -49,6 +49,7 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
   const t0 = performance.now();
   const seconds = () => (performance.now() - t0) / 1000;
   const over = () => !document.getElementById('finish').hidden;
+  const lost = () => document.getElementById('finish-title').textContent !== '舒服多了';
   const halfway = () => pct() >= until && (stepIndex() >= step || step === 99);
   const stop = () => over() || halfway() || seconds() > limit;
   const state = () => window.__game.state;
@@ -57,6 +58,7 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
     const [x0, y0, x1, y1, gap, speed, hold] = AREAS[area];
     while (!stop()) await drag(snake(x0, y0, x1, y1, gap * (1 - level * 0.045), speed, hold), stop);
   };
+  if (window.__game.timed) await tap(480, 300); // 按一下才開始
   if (AREAS[id]) {
     await sweep(id);
   } else if (id === 'tiles') {
@@ -242,7 +244,118 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
       send('pointerup', x, y);
       await sleep(300);
     }
+  } else if (id === 'stairs') {
+    let goal = null;
+    let from = null;
+    while (!stop() && !state().over) {
+      const { chick, plats, cam, deep, L, R } = state();
+      const fit = (q) => !q.gone && q.kind !== 'spike';
+      if (chick.on) {
+        // 站著：等下面那層進到畫面裡，再從近的那一邊走下去
+        const on = chick.on;
+        from = on;
+        const below = plats.filter((q) => q.i > on.i && q.i <= on.i + 2 && fit(q));
+        goal = below[0];
+        const mid = goal ? goal.x + goal.w / 2 : 480;
+        let side = mid > on.x + on.w / 2 ? 1 : -1;
+        if (side > 0 && on.x + on.w > R - 50) side = -1;
+        if (side < 0 && on.x < L + 50) side = 1;
+        const hurry = chick.y - cam < 330 || on.kind === 'crumble';
+        const seen = goal && goal.y - cam < 640;
+        const edge = side > 0 ? on.x + on.w + 60 : on.x - 60;
+        send('pointermove', seen || hurry ? edge : on.x + on.w / 2, 400);
+      } else {
+        const next = plats.find((q) => q !== from && q.i > deep && fit(q) && q.y > chick.y - 4 && Math.abs(q.x + q.w / 2 - chick.x) < q.w / 2 + 60 + (q.y - chick.y) * 0.9);
+        const g = next || goal;
+        if (g) send('pointermove', Math.min(g.x + g.w - 20, Math.max(g.x + 20, chick.x)), 400);
+      }
+      await tick();
+    }
+  } else if (id === 'yard') {
+    while (!stop() && !state().over) {
+      if (state().turn !== 'me') { await tick(); continue; }
+      const want = state().best();
+      send('pointerdown', 480, 400);
+      while (state().power < want - 0.005 && state().charging < 1 && !stop()) await tick();
+      send('pointerup', 480, 400);
+      await tick();
+    }
+  } else if (id === 'miner') {
+    let boomed = null;
+    while (!stop() && !state().over) {
+      const { claw, items, first, blast } = state();
+      if (claw.mode === 'back' && claw.got && claw.got.pull < 130 && claw.got.worth < 100 && claw.got !== boomed) { boomed = claw.got; blast(); }
+      if (claw.mode !== 'swing') { await tick(); continue; }
+      const rate = (hit) => { const q = hit.item; return (q.worth || 180) / (hit.len / 560 + hit.len / q.pull + 0.4); };
+      let best = 0;
+      for (let a = -1.2; a <= 1.2; a += 0.02) { const h = first(a); if (h) best = Math.max(best, rate(h)); }
+      const here = first(claw.a);
+      if (here && rate(here) > best * 0.9) await tap(300, 400);
+      if (!items.length) await sleep(200);
+      await tick();
+    }
+  } else if (id === 'shooter') {
+    while (!stop() && !state().over) {
+      if (state().busy) { await tick(); continue; }
+      const { GUN, NEXT, now, next, value } = state();
+      const scan = (k) => {
+        let top = [-999, 0];
+        for (let a = -Math.PI + 0.16; a < -0.16; a += 0.012) { const v = value(a, k); if (v > top[0]) top = [v, a]; }
+        return top;
+      };
+      let [v, a] = scan(now);
+      if (v < 10 && next !== now) {
+        const alt = scan(next);
+        if (alt[0] > v) { await tap(NEXT.x, NEXT.y); [v, a] = alt; }
+      }
+      await tap(GUN.x + Math.cos(a) * 300, GUN.y + Math.sin(a) * 300);
+    }
+  } else if (id === 'tower') {
+    while (!stop() && !state().over) {
+      const { floors, drop, craneX } = state();
+      const top = floors.at(-1);
+      if (!drop && (!top || Math.abs(craneX() - (top.x + top.w / 2)) < 7)) await tap(480, 400);
+      await tick();
+    }
+  } else if (id === 'fruit') {
+    while (!stop() && !state().over) {
+      const { fly, R } = state();
+      const f = fly.filter((q) => !q.bomb && !(q.delay > 0) && q.y < 650).sort((a, b) => b.y - a.y).find((q) => !fly.some((b) => b.bomb && Math.hypot(b.x - q.x, b.y - q.y) < R * 1.3));
+      if (f) {
+        // 有炸彈在旁邊就換個方向切
+        const b = fly.filter((q) => q.bomb).sort((p, q) => Math.hypot(p.x - f.x, p.y - f.y) - Math.hypot(q.x - f.x, q.y - f.y))[0];
+        const a = b ? Math.atan2(b.y - f.y, b.x - f.x) + Math.PI / 2 : 0.2;
+        const [dx, dy] = [Math.cos(a) * R, Math.sin(a) * R];
+        await drag(line([f.x - dx, f.y - dy], [f.x + dx, f.y + dy], 4));
+      }
+      await tick();
+    }
+  } else if (id === 'takoyaki') {
+    while (!stop() && !state().over) {
+      const { balls, ready, open } = state();
+      const need = open().reduce((s, q) => s + q.need - q.got - q.coming, 0);
+      const cooking = balls.filter((b) => b.state !== 'empty').length;
+      const b = balls.find((q) => q.state === 'one' && ready(q)) || (need && balls.find((q) => q.state === 'two' && ready(q)))
+        || balls.find((q) => q.state === 'burnt' || q.state === 'batter') || (cooking < Math.min(12, need + 2) && balls.find((q) => q.state === 'empty'));
+      if (b) await tap(b.x, b.y);
+      await sleep(260);
+    }
+  } else if (id === 'whack') {
+    while (!stop() && !state().over) {
+      const { holes, up } = state();
+      const h = holes.find((q) => q.who && !q.who.hit && q.who.kind !== 'bunny' && up(q.who) > 0.8);
+      if (h) { await tap(h.x, h.y - 60); await sleep(330); }
+      await tick();
+    }
+  } else if (id === 'mahjong') {
+    for (let pair = state().next(); pair && !stop(); pair = state().next()) {
+      await sleep(500);
+      for (const t of pair) { await tap(t.x, t.y); await sleep(120); }
+    }
+  } else if (id === 'spot') {
+    const { diffs, LEFT, TOP } = state();
+    for (const d of diffs) { if (stop()) break; await tap(LEFT[1] + d.x, TOP + d.y); await sleep(1500); }
   }
   for (let i = 0; i < 40 && !stop(); i++) await sleep(100);
-  return { id, level: level + 1, passed: over(), progress: pct(), step: stepIndex(), seconds: Math.round(seconds()) };
+  return { id, level: level + 1, passed: over() && !lost(), say: document.getElementById('say').textContent, progress: pct(), step: stepIndex(), seconds: Math.round(seconds()) };
 }

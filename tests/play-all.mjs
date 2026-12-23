@@ -95,6 +95,7 @@ let bad = 0;
 async function worker() {
   const b = await browser();
   for (let job = jobs.shift(); job; job = jobs.shift()) {
+    job.tries = (job.tries || 0) + 1;
     b.errors.length = 0;
     await b.send('Page.navigate', { url: `${base}/play.html?g=${job.id}&lv=${job.lv}&debug` });
     let ready = false;
@@ -106,6 +107,8 @@ async function worker() {
       writeFileSync(join(shots, `${job.id}-${job.lv}${job.until ? '-mid' : ''}.jpg`), Buffer.from(data, 'base64'));
     }
     if (job.until) continue;
+    // 會輸的遊戲有運氣成分，輸了可以再試兩次；程式出錯就不行
+    if (out?.passed === false && !b.errors.length && job.tries < 3) { jobs.push(job); continue; }
     (times[job.id] ||= [])[job.lv - 1] = out?.seconds;
     if (!out?.passed || b.errors.length) {
       bad++;

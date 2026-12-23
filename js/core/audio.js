@@ -157,6 +157,10 @@ export class Audio {
   }
   whoosh() { this.hit({ f: 1300, q: 0.5, t: 0.35, gain: 0.35 }); }
   step() { [659, 880].forEach((f, i) => this.tone({ f, t: 0.28, gain: 0.16, delay: i * 0.09 })); }
+  hurt() { this.tone({ f: 330, to: 110, t: 0.22, type: 'triangle', gain: 0.4 }); this.hit({ f: 500, t: 0.09, gain: 0.4 }); }
+  coin(k = 0) { [988, 1319].forEach((f, i) => this.tone({ f: f * 2 ** (k / 12), t: 0.14, gain: 0.15, type: 'triangle', delay: i * 0.06 })); }
+  boom() { this.hit({ f: 180, q: 0.5, t: 0.45, gain: 0.9 }); this.tone({ f: 120, to: 35, t: 0.4, type: 'triangle', gain: 0.5 }); }
+  fail() { [392, 330, 262].forEach((f, i) => this.tone({ f, t: 0.35, gain: 0.16, type: 'triangle', delay: i * 0.14 })); }
   done() {
     [523, 659, 784, 1047].forEach((f, i) => this.tone({ f, t: 0.7, gain: 0.15, delay: i * 0.1 }));
   }
