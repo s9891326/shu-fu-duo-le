@@ -2,16 +2,16 @@ import { easeOut, makeCanvas, W, H } from '../js/core/util.js';
 
 // size：每塊在 800×600 原圖上的邊長；swap：有幾對磁磚連位置都貼錯
 const LEVELS = [
-  { art: 1, cols: 3, rows: 2, swap: 0 },
-  { art: 2, cols: 4, rows: 3, swap: 0 },
-  { art: 3, cols: 5, rows: 4, swap: 0 },
-  { art: 4, cols: 6, rows: 4, swap: 0 },
-  { art: 5, cols: 7, rows: 5, swap: 0 },
-  { art: 6, cols: 4, rows: 3, swap: 3 },
-  { art: 1, cols: 5, rows: 4, swap: 5 },
-  { art: 4, cols: 6, rows: 4, swap: 8 },
-  { art: 5, cols: 7, rows: 5, swap: 11 },
-  { art: 6, cols: 8, rows: 6, swap: 14 },
+  { art: 1, cols: 5, rows: 4, swap: 0 },
+  { art: 2, cols: 6, rows: 4, swap: 0 },
+  { art: 3, cols: 5, rows: 4, swap: 5 },
+  { art: 4, cols: 6, rows: 4, swap: 7 },
+  { art: 5, cols: 7, rows: 5, swap: 8 },
+  { art: 6, cols: 6, rows: 4, swap: 10 },
+  { art: 1, cols: 7, rows: 5, swap: 12 },
+  { art: 4, cols: 7, rows: 5, swap: 14 },
+  { art: 5, cols: 8, rows: 6, swap: 16 },
+  { art: 6, cols: 8, rows: 6, swap: 20 },
 ];
 const N = 20; // 比對用的縮圖邊長
 const SAME = 13; // 平均色差低於這個值，肉眼就分不出來

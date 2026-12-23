@@ -1,7 +1,7 @@
 import { deck, rank, red, solo, suit } from '../js/core/cards.js';
 
 // [用到幾點, 幾個空格]
-const LEVELS = [[5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [13, 4], [13, 3]];
+const LEVELS = [[8, 4], [9, 4], [10, 4], [11, 4], [12, 4], [13, 4], [10, 3], [11, 3], [12, 3], [13, 3]];
 export const needs = () => ({});
 // 0～3 空格、4～7 收牌區、8～15 牌列
 export default function freecell(ctx) {

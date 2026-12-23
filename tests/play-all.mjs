@@ -1,8 +1,9 @@
 // 用無頭 Chrome 把關卡真的玩過一遍。
 //   node tests/play-all.mjs                 全部
-//   node tests/play-all.mjs teeth car:3     指定遊戲或關卡
+//   node tests/play-all.mjs teeth car:3     指定遊戲或關卡（car:3:50 停在一半，方便截圖）
+//   node tests/play-all.mjs free merge:free 全部無限模式、指定一款的無限模式
 // 時鐘是模擬的 60fps，會用最快速度跑；印出的秒數是「遊戲時間」，可以用來比較難度。
-// 環境變數：CHROME（執行檔位置）、JOBS（同時幾個，預設 4）、SHOTS（截圖資料夾）
+// 環境變數：CHROME（執行檔位置）、JOBS（同時幾個，預設 4）、SHOTS（截圖資料夾）、LIMIT（一關最多玩幾秒，預設 900）
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -85,6 +86,7 @@ async function browser() {
 const args = process.argv.slice(2);
 const jobs = (args.length ? args : GAMES.map((g) => g.id)).flatMap((a) => {
   const [id, lv, until, step] = a.split(':');
+  if (id === 'free') return GAMES.filter((g) => g.free).map((g) => ({ id: g.id, lv: 'free' }));
   return lv ? [{ id, lv, until, step }] : GAMES.find((g) => g.id === id).levels.map((_, i) => ({ id, lv: i + 1 }));
 });
 const shots = process.env.SHOTS;
@@ -100,7 +102,7 @@ async function worker() {
     await b.send('Page.navigate', { url: `${base}/play.html?g=${job.id}&lv=${job.lv}&debug` });
     let ready = false;
     for (let i = 0; i < 80 && !ready; i++) { await sleep(100); ready = await b.run('!!window.__game'); }
-    const opt = job.until ? `{ until: ${job.until}, step: ${job.step || 99} }` : '{}';
+    const opt = `{ limit: ${Number(process.env.LIMIT) || 900}${job.until ? `, until: ${job.until}, step: ${job.step || 99}` : ''} }`;
     const out = ready ? await b.run(`import('/tests/autoplay.js').then((m) => m.play(${opt}))`) : 'NOT READY';
     if (shots) {
       const { data } = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
@@ -109,7 +111,8 @@ async function worker() {
     if (job.until) continue;
     // 會輸的遊戲有運氣成分，輸了可以再試兩次；程式出錯就不行
     if (out?.passed === false && !b.errors.length && job.tries < 3) { jobs.push(job); continue; }
-    (times[job.id] ||= [])[job.lv - 1] = out?.seconds;
+    if (job.lv === 'free') console.log(job.id.padEnd(9), '無限模式', `${out?.seconds} 秒`, out?.best, out?.say);
+    else (times[job.id] ||= [])[job.lv - 1] = out?.seconds;
     if (!out?.passed || b.errors.length) {
       bad++;
       console.log('沒過', job.id, job.lv, JSON.stringify(out), ...b.errors);

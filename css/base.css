@@ -50,7 +50,8 @@ button.primary:hover { background: #FFDD66; }
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 18px 12px;
 }
-.game { display: block; text-decoration: none; }
+.game { position: relative; display: block; text-decoration: none; }
+.game i { position: absolute; top: 8px; right: 8px; padding: 1px 8px; font: 14px/1.5 var(--display); color: var(--ink); background: var(--sponge); border: 2px solid var(--ink); border-radius: 7px; }
 .game img {
   width: 100%;
   height: auto;

@@ -3,7 +3,7 @@ import { Floats, plate, shadow } from '../js/core/hud.js';
 import { clamp, ramp, TAU, W, H } from '../js/core/util.js';
 
 // [踢幾球, 要進幾球]
-const LEVELS = [[6, 3], [6, 3], [6, 4], [7, 4], [7, 5], [7, 5], [8, 5], [8, 6], [8, 6], [9, 6]];
+const LEVELS = [[6, 4], [7, 4], [7, 5], [7, 5], [8, 5], [8, 5], [8, 6], [8, 6], [9, 6], [10, 7]];
 const SPOT = [480, 642];
 const [GX0, GX1, GY0, GY1] = [212, 748, 164, 420];
 const FLY = 0.56;

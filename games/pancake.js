@@ -3,9 +3,10 @@ import { clamp, easeOut, lerp, ramp, TAU, W, H } from '../js/core/util.js';
 
 // cakes：疊幾片；pans：同時煎幾片；tower：由大疊到小；tops：配料
 const LEVELS = [
-  { cakes: 2, pans: 1, tops: ['butter'] }, { cakes: 3, pans: 1, tops: ['butter', 'strawberry'] }, { cakes: 3, pans: 2, tops: ['cream', 'strawberry', 'strawberry'] },
-  { cakes: 4, pans: 2, tops: ['banana', 'blueberry', 'banana'] }, { cakes: 5, pans: 2, tower: true, tops: ['butter', 'blueberry', 'strawberry'] },
+  { cakes: 3, pans: 1, tops: ['butter', 'strawberry'] }, { cakes: 4, pans: 2, tops: ['cream', 'strawberry', 'strawberry'] },
+  { cakes: 5, pans: 2, tops: ['banana', 'blueberry', 'banana'] }, { cakes: 5, pans: 2, tower: true, tops: ['butter', 'blueberry', 'strawberry'] },
   { cakes: 5, pans: 3, tower: true, tops: ['cream', 'strawberry', 'blueberry', 'strawberry'] }, { cakes: 6, pans: 3, tower: true, tops: ['banana', 'cream', 'banana', 'blueberry'] },
+  { cakes: 7, pans: 3, tower: true, tops: ['strawberry', 'cream', 'blueberry', 'strawberry'] },
   { cakes: 7, pans: 4, tower: true, tops: ['strawberry', 'butter', 'strawberry', 'blueberry', 'cream'] }, { cakes: 8, pans: 4, tower: true, tops: ['cream', 'banana', 'strawberry', 'blueberry', 'banana'] },
   { cakes: 9, pans: 4, tower: true, tops: ['strawberry', 'cream', 'blueberry', 'butter', 'banana', 'strawberry'] },
 ];

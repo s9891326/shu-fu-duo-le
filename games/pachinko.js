@@ -3,9 +3,9 @@ import { clamp, TAU, W, H } from '../js/core/util.js';
 
 // slots：底下幾格；need：每格要進幾顆；bumpers：會彈的大圓柱；move：圓柱會左右跑
 const LEVELS = [
-  { slots: 3, need: 1, bumpers: 0 }, { slots: 4, need: 1, bumpers: 0 }, { slots: 5, need: 1, bumpers: 1 },
-  { slots: 5, need: 1, bumpers: 2 }, { slots: 6, need: 1, bumpers: 2 }, { slots: 4, need: 2, bumpers: 1, move: true },
-  { slots: 7, need: 1, bumpers: 3 }, { slots: 6, need: 2, bumpers: 2, move: true }, { slots: 7, need: 2, bumpers: 3, move: true },
+  { slots: 5, need: 1, bumpers: 0 }, { slots: 5, need: 1, bumpers: 1 }, { slots: 6, need: 1, bumpers: 1 },
+  { slots: 6, need: 1, bumpers: 2 }, { slots: 4, need: 2, bumpers: 1 }, { slots: 7, need: 1, bumpers: 3 },
+  { slots: 5, need: 2, bumpers: 2, move: true }, { slots: 6, need: 2, bumpers: 2, move: true }, { slots: 7, need: 2, bumpers: 3, move: true },
   { slots: 8, need: 2, bumpers: 3, move: true },
 ];
 const L = 250; // 台面左牆

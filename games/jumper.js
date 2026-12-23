@@ -9,18 +9,23 @@ export const needs = () => ({ assets: ['frog/frog.svg', 'frog/jump.svg'] });
 export default function jumper(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const many = rampInt(lv, 16, 52);
-  const wide = ramp(lv, 150, 96);
+  const { free } = ctx;
+  const many = free ? Infinity : rampInt(lv, 24, 54);
   // 高度往上是正的；第 0 片是地面
-  const pads = [{ x: 480, h: 0, w: W * 1.2 }];
-  for (let i = 1, h = 0; i <= many; i++) {
+  let pads = [{ x: 480, h: 0, w: W * 1.2 }];
+  let i = 1;
+  let h = 0;
+  const grow = (to) => { for (; i <= many && h < to; i++) {
+    const lv = free ? Math.min(9, 1 + i / 12) : ctx.level; // 無限模式愈高愈難
+    const wide = ramp(lv, 150, 96);
     h += r.range(ramp(lv, 95, 135), ramp(lv, 130, 185));
     const near = pads.at(-1);
     const x = i === 1 ? 480 : clamp(near.x + r.range(-280, 280), 90, W - 90);
     const kind = i === many ? 'end' : r() < lv * 0.045 ? 'move' : r() < lv * 0.04 ? 'weak' : r() < 0.08 ? 'spring' : '';
     pads.push({ x, x0: x, h, w: i === many ? 240 : wide, kind, k: r() * 7, t: 0 });
-  }
-  const top = pads.at(-1).h;
+  } };
+  grow(free ? 2000 : Infinity);
+  const top = free ? Infinity : pads.at(-1).h;
   const me = { x: 480, h: 0, v: JUMP, dir: 1, best: 0 };
   let cam = 0;
   let lives = 3;
@@ -28,7 +33,7 @@ export default function jumper(ctx) {
   let over = false;
   const floats = new Floats();
   const px = (q, t = clock) => (q.kind === 'move' ? clamp(q.x0 + Math.sin(t * 1.6 + q.k) * 130, q.w / 2, W - q.w / 2) : q.x);
-  ctx.say('青蛙會自己跳，你左右移動讓他踩到上面的荷葉，一路跳到最高。');
+  ctx.say('青蛙會自己跳，你左右移動讓他踩到上面的荷葉，一路跳到最高。' + (free ? '上面沒有盡頭。' : ''));
   return {
     timed: true,
     css: 'ew-resize',
@@ -62,12 +67,13 @@ export default function jumper(ctx) {
           if (q.kind === 'weak') { q.gone = true; ctx.audio.crumble(); }
         }
       }
-      if (me.h > me.best) { me.best = me.h; ctx.setProgress(me.best / top); }
+      if (me.h > me.best) { me.best = me.h; ctx.setProgress(me.best / top); if (free) ctx.score(Math.floor(me.best / 50)); }
       cam = Math.max(cam, me.h - 260);
+      if (free) { grow(cam + 2000); pads = pads.filter((q) => q.h > cam - 400); }
       if (me.h - cam < -190) {
         lives--;
         ctx.audio.hurt();
-        if (!lives) { over = true; ctx.fail(`掉下去了，跳了 ${Math.round(me.best / 50)} 公尺，還差 ${Math.round((top - me.best) / 50)} 公尺。`); return; }
+        if (!lives) { over = true; ctx.fail(free ? '掉下去了。' : `掉下去了，跳了 ${Math.round(me.best / 50)} 公尺，還差 ${Math.round((top - me.best) / 50)} 公尺。`); return; }
         // 從下面噴上來，讓他有機會再踩到
         me.v = 1300;
         const save = pads.filter((q) => !q.gone && q.h > cam && q.h < cam + 330).sort((a, b) => a.h - b.h)[0];
@@ -76,7 +82,7 @@ export default function jumper(ctx) {
       }
     },
     draw(g) {
-      const k = clamp(cam / Math.max(1, top - 400));
+      const k = clamp(cam / Math.max(1, free ? 15000 : top - 400));
       const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * k)).join();
       const sky = g.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, `rgb(${mix([120, 205, 235], [35, 40, 95])})`);
@@ -98,7 +104,7 @@ export default function jumper(ctx) {
       }
       pic(g, ctx.img(me.v > 120 ? 'frog/jump.svg' : 'frog/frog.svg'), me.x, y(me.h) - 26, 64, { a: clamp(me.v / 3000, -0.1, 0.3) * me.dir * 0.6 });
       hearts(g, 40, 30, lives, 3);
-      plate(g, 740, 8, 204, 42, `${Math.round(me.best / 50)} / ${Math.round(top / 50)} 公尺`, { size: 23 });
+      plate(g, 740, 8, 204, 42, free ? `${Math.floor(me.best / 50)} 公尺` : `${Math.round(me.best / 50)} / ${Math.round(top / 50)} 公尺`, { size: 23 });
       floats.draw(g);
     },
   };

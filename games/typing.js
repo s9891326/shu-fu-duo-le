@@ -10,16 +10,17 @@ const WORDS = {
   5: 'APPLE BREAD CANDY HAPPY HORSE LEMON MUSIC PIZZA QUEEN ROBOT TIGER WATER ZEBRA HOUSE JUICE',
 };
 // [最短, 最長] 一滴有幾個字母
-const LEVELS = [[1, 1], [1, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5]];
+const LEVELS = [[1, 1], [1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 3], [3, 4], [4, 4], [4, 5]];
 const FLOOR = 668;
 export const needs = () => ({ assets: ['typing/bg.svg', 'typing/drop.svg'] });
 
 export default function typing(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const goal = rampInt(lv, 16, 34);
-  const [lo, hi] = LEVELS[lv];
-  const letters = EASY.slice(0, [10, 16, 26][lv] || 26);
+  const { free } = ctx;
+  const goal = free ? Infinity : rampInt(lv, 16, 34);
+  const hard = () => (free ? Math.min(9, Math.floor(got / 10)) : lv); // 無限模式每十滴變難一次
+  const letters = EASY.slice(0, [16][lv] || 26);
   let list = [];
   let made = 0;
   let wait = 0;
@@ -32,14 +33,14 @@ export default function typing(ctx) {
   let lock = null; // 正在打的那滴
   const floats = new Floats();
   ctx.say('雨滴掉到地上之前，用鍵盤打出上面的字母。手機可以直接點雨滴。');
-  const word = () => { const n = r.int(lo, hi); return n === 1 ? r.pick([...letters]) : r.pick(WORDS[n].split(' ')); };
+  const word = () => { const [lo, hi] = LEVELS[hard()]; const n = r.int(lo, hi); return n === 1 ? r.pick([...letters]) : r.pick(WORDS[n].split(' ')); };
   function add() {
     for (let k = 0; k < 30; k++) {
       const w = word();
       if (list.some((q) => q.w[0] === w[0])) continue; // 開頭都不一樣，才知道在打哪一滴
       const x = r.range(90, 870);
       if (list.some((q) => q.y < 150 && Math.abs(q.x - x) < 110) && k < 25) continue;
-      list.push({ w, n: 0, x, y: -50, v: ramp(lv, 62, 78) * r.range(0.9, 1.15), k: r() * 7 });
+      list.push({ w, n: 0, x, y: -50, v: ramp(hard(), 62, 78) * (free ? 1 + Math.min(0.8, made / 220) : 1) * r.range(0.9, 1.15), k: r() * 7 });
       made++;
       return;
     }
@@ -55,6 +56,7 @@ export default function typing(ctx) {
     ctx.audio.coin(got % 12);
     ctx.fx.spray(q.x, q.y, 14, { color: ['#5CC3E8', '#BFE9F8', '#fff'], speed: 240, up: 60 });
     ctx.setProgress(got / goal);
+    if (free) ctx.score(got);
     if (got >= goal) { over = true; if (!miss && lives === 5) ctx.event('flawless'); ctx.finish(`打中 ${got} 滴，打錯 ${miss} 次。`); }
   }
   return {
@@ -76,7 +78,7 @@ export default function typing(ctx) {
       floats.update(dt);
       if (over) return;
       wait -= dt;
-      if (wait <= 0 && list.length < 7) { add(); wait = ramp(lv, 1.7, 1.75) * r.range(0.8, 1.2) * (1 - 0.25 * (made / goal)); }
+      if (wait <= 0 && list.length < 7) { add(); wait = 1.72 * r.range(0.8, 1.2) * (free ? Math.max(0.5, 1 - made / 260) : 1 - 0.25 * (made / goal)); }
       for (const q of list) {
         q.y += q.v * (1 + (got / goal) * 0.3) * dt;
         if (q.y < FLOOR || q.gone) continue;
@@ -86,7 +88,7 @@ export default function typing(ctx) {
         ctx.audio.hurt();
         ctx.fx.spray(q.x, FLOOR, 16, { color: ['#5CC3E8', '#fff'], speed: 220, up: 120 });
         floats.add(q.w, clamp(q.x, 80, 880), FLOOR - 40, '#FF7A6B', 40);
-        if (!lives) { over = true; ctx.fail(`淹水了，打中 ${got} 滴，還差 ${goal - got} 滴。`); return; }
+        if (!lives) { over = true; ctx.fail(free ? `淹水了，打錯 ${miss} 次。` : `淹水了，打中 ${got} 滴，還差 ${goal - got} 滴。`); return; }
       }
       list = list.filter((q) => !q.gone);
     },
@@ -109,7 +111,7 @@ export default function typing(ctx) {
         [...q.w].forEach((c, i) => { const cw = g.measureText(c).width; text(g, c, at + cw / 2, q.y + 14, { size, fill: i < q.n ? '#FFCF33' : '#fff' }); g.font = `${size}px Huninn, sans-serif`; at += cw; });
       }
       hearts(g, 40, 30, lives, 5, 34);
-      plate(g, 800, 8, 144, 42, `${got} / ${goal}`, { size: 25, fill: shake ? '#FF7A6B' : '#FFCF33' });
+      plate(g, 800, 8, 144, 42, free ? `${got} 滴` : `${got} / ${goal}`, { size: 25, fill: shake ? '#FF7A6B' : '#FFCF33' });
       floats.draw(g);
     },
   };

@@ -7,8 +7,8 @@ const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8],
 export const needs = () => ({});
 
 export default function tictac(ctx) {
-  const vanish = ctx.level > 3; // 後面的關卡，第四個記號落下時最舊的會消失
-  const need = ctx.level < 2 ? 1 : ctx.level < 7 ? 2 : 3; // 要贏幾盤
+  const vanish = ctx.level > 1; // 後面的關卡，第四個記號落下時最舊的會消失
+  const need = ctx.level < 6 ? 2 : 3; // 要贏幾盤
   const grid = new Grid(3, 3, [180, 70, 600, 600], 200);
   let wins = 0;
   let losses = 0;
@@ -62,7 +62,7 @@ export default function tictac(ctx) {
     return (w > 0 ? wins : losses) >= need ? w : 0;
   };
   const game = duel(ctx, R, {
-    depth: vanish ? Math.round(ramp(ctx.level, 1, 5)) : 2, slip: [0.6, 0.5, 0.45, 0.35, 0.45, 0.36, 0.3, 0.26, 0.2, 0.15][ctx.level], strong: 7,
+    depth: vanish ? Math.round(ramp(ctx.level, 1, 5)) : 2, slip: [0.45, 0.38, 0.4, 0.36, 0.32, 0.28, 0.25, 0.22, 0.18, 0.15][ctx.level], strong: 7,
     words: vanish ? '連成三個就贏。場上每人最多三個，再放第四個，最舊的（變淡的）會消失。' : '你是圈圈，連成三個就贏。',
     win: '三個連成一線。', lose: '被電腦連成一線了。',
   });

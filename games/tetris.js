@@ -4,7 +4,7 @@ import { Floats, plate, text } from '../js/core/hud.js';
 import { ramp } from '../js/core/util.js';
 
 // [要消幾排, 一開始墊幾排亂的]
-const LEVELS = [[4, 0], [6, 0], [8, 0], [8, 3], [10, 0], [12, 4], [14, 0], [14, 6], [16, 4], [20, 7]];
+const LEVELS = [[8, 0], [8, 3], [10, 0], [10, 4], [12, 4], [14, 0], [14, 6], [16, 4], [18, 6], [20, 7]];
 const N = 10;
 const M = 20;
 const SHAPES = [['....', 'XXXX', '....', '....'], ['XX', 'XX'], ['.X.', 'XXX', '...'], ['X..', 'XXX', '...'], ['..X', 'XXX', '...'], ['.XX', 'XX.', '...'], ['XX.', '.XX', '...']]
@@ -15,8 +15,9 @@ const spin = ({ n, cells }) => ({ n, cells: cells.map(([x, y]) => [n - 1 - y, x]
 
 export default function tetris(ctx) {
   const r = ctx.rand;
-  const [goal, junk] = LEVELS[ctx.level];
-  const pace = ramp(ctx.level, 0.8, 0.22); // 幾秒掉一格
+  const { free } = ctx;
+  const [goal, junk] = free ? [Infinity, 0] : LEVELS[ctx.level];
+  const pace = () => (free ? Math.max(0.05, 0.75 * 0.86 ** Math.floor(done / 10)) : ramp(ctx.level, 0.8, 0.22)); // 幾秒掉一格
   const grid = new Grid(N, M, [290, 14, 380, 692], 34);
   const b = Array.from({ length: M }, (_, y) => { const hole = r.int(0, N - 1); return Array.from({ length: N }, (__, x) => (y >= M - junk && x !== hole && r() < 0.88 ? 8 : 0)); });
   let bag = [];
@@ -38,7 +39,7 @@ export default function tetris(ctx) {
     next.push(take());
     const s = SHAPES[k];
     now = { k, s, x: Math.floor((N - s.n) / 2), y: s.n === 2 ? 0 : -1 };
-    if (!fits(s, now.x, now.y)) { over = true; now = null; ctx.fail(`疊到頂了，還差 ${goal - done} 排。`); }
+    if (!fits(s, now.x, now.y)) { over = true; now = null; ctx.fail(free ? '疊到頂了。' : `疊到頂了，還差 ${goal - done} 排。`); }
     fall = rest = 0;
     plan = null;
   }
@@ -62,10 +63,11 @@ export default function tetris(ctx) {
     floats.add(['一排', '兩排！', '三排！！', '四排！！！'][full.length - 1], 480, grid.y + full[0] * grid.s, '#FFCF33', 34 + full.length * 6);
     if (full.length === 4) ctx.event('quad');
     ctx.setProgress(done / goal);
+    if (free) { ctx.score(done); if (Math.floor(done / 10) > Math.floor((done - full.length) / 10)) floats.add('變快了！', 480, 300, '#FF9A8A', 44); }
   }
   const slam = () => { if (now) { now.y = floor(now.s, now.x, now.y); lock(); } };
   spawn();
-  ctx.say(`排滿一整排就會消掉，消 ${goal} 排過關。左右移動、上鍵旋轉、空白鍵直接落下；手機左右拖、點一下旋轉、往下甩落下。`);
+  ctx.say(`排滿一整排就會消掉，${free ? '每消十排會變快一次' : `消 ${goal} 排過關`}。左右移動、上鍵旋轉、空白鍵直接落下；手機左右拖、點一下旋轉、往下甩落下。`);
   // 找最平整、洞最少的放法
   function best() {
     let top = [-Infinity];
@@ -127,7 +129,7 @@ export default function tetris(ctx) {
       slide += dt;
       if (slide > 0.05) { slide = 0; if (ctx.keys.has('ArrowLeft')) shift(-1); else if (ctx.keys.has('ArrowRight')) shift(1); }
       const soft = ctx.keys.has('ArrowDown');
-      fall += dt / (soft ? 0.04 : pace);
+      fall += dt / (soft ? Math.min(0.04, pace()) : pace());
       while (fall >= 1 && now) { fall--; if (fits(now.s, now.x, now.y + 1)) { now.y++; rest = 0; } }
       if (now && !fits(now.s, now.x, now.y + 1)) { rest += dt; if (rest > 0.45) lock(); }
     },
@@ -145,7 +147,7 @@ export default function tetris(ctx) {
         for (const [a, c] of now.s.cells) cell(now.x + a, y + c, now.k + 1, 0.25);
         for (const [a, c] of now.s.cells) cell(now.x + a, now.y + c, now.k + 1);
       }
-      plate(g, 60, 80, 180, 60, `${Math.min(done, goal)} / ${goal} 排`, { fill: '#FFCF33' });
+      plate(g, 60, 80, 180, 60, free ? `${done} 排` : `${Math.min(done, goal)} / ${goal} 排`, { fill: '#FFCF33' });
       text(g, '接下來', 810, 60, { size: 26 });
       next.forEach((k, i) => { const q = SHAPES[k]; for (const [a, c] of q.cells) tile(g, 810 + (a - q.n / 2) * 28, 100 + i * 110 + c * 28, 26, 26, FILL[k], { r: 5, line: 3 }); });
       floats.draw(g);

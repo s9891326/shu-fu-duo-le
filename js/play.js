@@ -27,7 +27,7 @@ async function start() {
   if (meta.hint) $('hint').textContent = meta.hint;
   store.visit(meta.id);
   // named：關卡就是難度，直接顯示名稱（簡單、中級、困難），不編號
-  const title = (i) => (meta.named ? meta.levels[i] : `第 ${i + 1} 關　${meta.levels[i]}`);
+  const title = (i) => (i === FREE ? '無限模式' : meta.named ? meta.levels[i] : `第 ${i + 1} 關　${meta.levels[i]}`);
 
   const canvas = $('canvas');
   const g = canvas.getContext('2d');
@@ -38,7 +38,8 @@ async function start() {
   // 沒指定關卡就接著上次還沒過的那一關
   const firstOpen = meta.levels.findIndex((_, i) => !store.passed(meta.id).includes(i));
   const asked = parseInt(params.get('lv'), 10);
-  let level = Number.isNaN(asked) ? Math.max(0, firstOpen) : clamp(asked - 1, 0, meta.levels.length - 1);
+  const FREE = -1; // 無限模式
+  let level = params.get('lv') === 'free' && meta.free ? FREE : Number.isNaN(asked) ? Math.max(0, firstOpen) : clamp(asked - 1, 0, meta.levels.length - 1);
   let run = 0;
   let finished = false;
   let lost = false;
@@ -49,6 +50,8 @@ async function start() {
   let lastPct = -1;
   let lastCursor = '';
   let broken = false;
+  let score = 0; // 無限模式這一局的成績
+  let before = 0; // 這一局開始前的最高紀錄
 
   const p = { x: W / 2, y: H / 2, down: false, inside: false, touch: false, speed: 0, segs: [], id: null };
 
@@ -73,7 +76,17 @@ async function start() {
     W, H, audio, fx, keys: new Set(),
     get narrow() { return narrow; },
     best: (score) => store.best(meta.id, level, score),
-    get level() { return level; },
+    get level() { return level === FREE ? meta.free.from ?? 3 : level; },
+    // 無限模式：沒有過關，玩到輸為止。score 回報成績，馬上記下來，中途離開也算
+    get free() { return level === FREE; },
+    score(n) {
+      if (n <= score) return;
+      if (before && score <= before && n > before) { audio.step(); fx.sparkle(W / 2, H / 3, 8, 200); ctx.say(`破紀錄了！原本是 ${amount(before)}。`); }
+      score = n;
+      store.record(meta.id, n);
+      ctx.setProgress(before ? n / before : 0);
+      markLevels();
+    },
     get scale() { return scale; },
     img: null,
     event,
@@ -105,6 +118,7 @@ async function start() {
       });
     },
     finish(words = '全部弄好了。') {
+      if (level === FREE) { ctx.fail(words); return; }
       if (finished) return;
       finished = true;
       [...$('steps').children].forEach((li) => { li.classList.add('done'); li.removeAttribute('aria-current'); });
@@ -140,10 +154,13 @@ async function start() {
       const mine = run;
       setTimeout(() => {
         if (mine !== run) return;
-        $('finish-title').textContent = '差一點點';
-        $('finish-next').textContent = words;
-        $('finish-face').src = 'assets/ui/mascot.svg';
-        $('next').textContent = '再試一次';
+        const free = level === FREE;
+        const top = free && score > before;
+        $('finish-title').textContent = !free ? '差一點點' : top ? `新紀錄！${amount(score)}` : `這次 ${amount(score)}`;
+        $('finish-next').textContent = !free ? words : `${words}${top ? (before ? `原本的紀錄是 ${amount(before)}。` : '') : `最高紀錄是 ${amount(before)}。`}`;
+        $('finish-face').src = top ? 'assets/ui/mascot-happy.svg' : 'assets/ui/mascot.svg';
+        $('next').textContent = free ? '再來一次' : '再試一次';
+        if (free) setTimeout(review, 600);
         $('again').hidden = true;
         $('finish').hidden = false;
         $('panel').classList.add('over');
@@ -151,9 +168,15 @@ async function start() {
     },
   };
 
+  const amount = (n) => `${n.toLocaleString('en-US')} ${meta.free.unit}`;
   function markLevels() {
+    if (meta.free) {
+      const top = store.record(meta.id);
+      $('free').setAttribute('aria-pressed', String(level === FREE));
+      $('free').lastElementChild.textContent = top ? `最高 ${amount(top)}` : meta.free.tip;
+    }
     const passed = store.passed(meta.id);
-    $('level-name').textContent = meta.named ? '選難度' : title(level);
+    $('level-name').textContent = level === FREE ? `無限模式　${meta.free.tip}` : meta.named ? '選難度' : title(level);
     [...$('levels').children].forEach((b, i) => {
       const done = passed.includes(i);
       b.setAttribute('aria-pressed', String(i === level));
@@ -168,6 +191,8 @@ async function start() {
     level = lv;
     finished = false;
     lost = false;
+    score = 0;
+    before = meta.free ? store.record(meta.id) : 0;
     game = null;
     ctx.keys.clear();
     audio.silence();
@@ -181,11 +206,11 @@ async function start() {
     $('loading').textContent = '準備中';
     ctx.setProgress(0);
     markLevels();
-    history.replaceState(null, '', `?g=${meta.id}&lv=${lv + 1}`);
+    history.replaceState(null, '', `?g=${meta.id}&lv=${lv === FREE ? 'free' : lv + 1}`);
     fit();
     try {
       const mod = await import(`../games/${meta.id}.js`);
-      const { assets = [], tools = [] } = mod.needs(lv);
+      const { assets = [], tools = [] } = mod.needs(ctx.level, ctx.free);
       const pics = {};
       await Promise.all([
         ...assets.map(async (a) => { pics[a] = await sprite(a); }),
@@ -197,6 +222,7 @@ async function start() {
       // 上一局排好的收尾如果晚到，不能算到這一局頭上
       const own = Object.create(ctx);
       own.finish = (words) => { if (mine === run) ctx.finish(words); };
+      if (ctx.free) own.setProgress = () => {}; // 無限模式的進度條由 score 控制
       own.fail = (words) => { if (mine === run) ctx.fail(words); };
       game = mod.default(own);
       idle = Boolean(game.timed);
@@ -359,6 +385,8 @@ async function start() {
   // 過關後選擇回大廳也值得一枚成就
   document.querySelector('.bar-home').addEventListener('click', () => { if (finished && !lost) store.happen('stop'); });
   review();
+  $('free').hidden = !meta.free;
+  $('free').addEventListener('click', () => load(FREE));
   $('levels').classList.toggle('named', Boolean(meta.named));
   $('levels').replaceChildren(...meta.levels.map((name, i) => {
     const b = document.createElement('button');

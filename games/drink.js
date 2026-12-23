@@ -3,10 +3,10 @@ import { clamp, easeOut, lerp, ramp, TAU, W, H } from '../js/core/util.js';
 
 // cups：幾杯；tops：每杯幾種配料；milk、sugar：有沒有這道；teas、jars：架上擺幾種茶和配料
 const LEVELS = [
-  { cups: 1, tops: 1, teas: 1, jars: 1 }, { cups: 1, tops: 1, milk: true, teas: 2, jars: 1 }, { cups: 2, tops: 1, sugar: true, teas: 2, jars: 2 },
-  { cups: 2, tops: 1, milk: true, sugar: true, teas: 2, jars: 2 }, { cups: 2, tops: 2, milk: true, sugar: true, teas: 2, jars: 3 },
-  { cups: 3, tops: 1, milk: true, sugar: true, teas: 2, jars: 3 }, { cups: 3, tops: 2, milk: true, sugar: true, teas: 2, jars: 3 },
-  { cups: 3, tops: 2, milk: true, sugar: true, teas: 3, jars: 3 }, { cups: 4, tops: 2, milk: true, sugar: true, teas: 3, jars: 3 },
+  { cups: 2, tops: 1, milk: true, teas: 2, jars: 2 }, { cups: 2, tops: 1, milk: true, sugar: true, teas: 2, jars: 2 }, { cups: 2, tops: 2, milk: true, sugar: true, teas: 2, jars: 3 },
+  { cups: 3, tops: 1, milk: true, sugar: true, teas: 2, jars: 3 }, { cups: 3, tops: 1, milk: true, sugar: true, teas: 3, jars: 3 },
+  { cups: 3, tops: 2, milk: true, sugar: true, teas: 3, jars: 3 }, { cups: 4, tops: 1, milk: true, sugar: true, teas: 3, jars: 3 },
+  { cups: 4, tops: 2, milk: true, sugar: true, teas: 3, jars: 3 }, { cups: 5, tops: 1, milk: true, sugar: true, teas: 3, jars: 3 },
   { cups: 5, tops: 2, milk: true, sugar: true, teas: 3, jars: 3 },
 ];
 const TEA = { 1: '#B5562B', 2: '#B9C95A', 3: '#D99A3D', 4: '#B497D6', 5: '#7FA650', 6: '#F28CA6' };

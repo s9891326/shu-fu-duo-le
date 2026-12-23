@@ -1,7 +1,7 @@
 import { Floats, hearts, plate } from '../js/core/hud.js';
 import { clamp, ramp, W, H } from '../js/core/util.js';
 
-const GOAL = [8, 10, 12, 14, 16, 18, 21, 24, 27, 30];
+const GOAL = [12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
 const TALL = 62;
 const WIDE = 240;
 const BASE = 640;
@@ -12,7 +12,8 @@ export const needs = () => ({ assets: ['tower/bg.svg', 'tower/cloud.svg', 'tower
 export default function tower(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const goal = GOAL[lv];
+  const { free } = ctx;
+  const goal = free ? Infinity : GOAL[lv];
   const swing = ramp(lv, 1.5, 2.5);
   const slack = ramp(lv, 11, 7); // 差幾 px 內算完美
   const floors = []; // x 是左邊；u 是從圖片哪裡開始裁
@@ -30,11 +31,11 @@ export default function tower(ctx) {
   let clock = 0;
   let sway = 0;
   let roof = 0;
-  ctx.say(`按一下放下樓層，疊到 ${goal} 層樓。對得愈準，樓就愈不會變窄。`);
+  ctx.say(`按一下放下樓層，${free ? '看能蓋多高' : `疊到 ${goal} 層樓`}。對得愈準，樓就愈不會變窄。`);
 
   const topY = () => BASE - floors.length * TALL;
   // 愈高擺得愈快，但有上限
-  const pace = () => swing * (1 + Math.min(0.5, floors.length * 0.018));
+  const pace = () => swing * (1 + Math.min(free ? 1.3 : 0.5, floors.length * 0.018));
   const craneX = () => 480 + Math.sin(phase) * 290;
 
   function release() {
@@ -61,7 +62,7 @@ export default function tower(ctx) {
       scraps.push({ ...d, vx: Math.sign(off) * 90, vy: 200, a: 0, va: Math.sign(off) * 2.4 });
       ctx.audio.hurt();
       ctx.say(life ? '掉下去了，再吊一塊上來。' : '工地沒有材料了。');
-      if (!life) { over = true; ctx.fail(`蓋到 ${floors.length} 層，還差 ${goal - floors.length} 層。`); }
+      if (!life) { over = true; ctx.fail(free ? '工地沒有材料了。' : `蓋到 ${floors.length} 層，還差 ${goal - floors.length} 層。`); }
       return;
     }
     const perfect = Math.abs(off) <= slack;
@@ -103,6 +104,7 @@ export default function tower(ctx) {
       if (combo >= 5) ctx.event('perfect');
     }
     ctx.setProgress(floors.length / goal);
+    if (free) ctx.score(floors.length);
     if (floors.length >= goal) {
       over = true;
       roof = 0.001;
@@ -133,8 +135,8 @@ export default function tower(ctx) {
       }
       for (const s of scraps) { s.vy += 1700 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.va * dt; }
       while (scraps.length && scraps[0].y + cam > H + 300) scraps.shift();
-      for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 40) c.x = -260; }
-      for (const b of birds) { b.x += b.v * dt; b.t += dt * 8; if (b.x > W + 60) b.x = -100; if (b.x < -100) b.x = W + 60; }
+      for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 40) c.x = -260; if (c.y + cam * 0.8 > H + 150) c.y -= 2340; }
+      for (const b of birds) { b.x += b.v * dt; b.t += dt * 8; if (b.x > W + 60) b.x = -100; if (b.x < -100) b.x = W + 60; if (b.y + cam > H + 150) b.y -= 1920; }
     },
     draw(g) {
       // 愈高天空愈深
@@ -196,7 +198,7 @@ export default function tower(ctx) {
         g.restore();
       }
       hearts(g, 34, 36, life, LIVES);
-      plate(g, 800, 14, 144, 46, `${floors.length} / ${goal} 樓`, { size: 25 });
+      plate(g, 800, 14, 144, 46, free ? `${floors.length} 樓` : `${floors.length} / ${goal} 樓`, { size: 25 });
       floats.draw(g);
     },
   };

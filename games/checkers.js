@@ -70,5 +70,5 @@ export default function checkers(ctx) {
       plate(g, 816, 300, 130, 56, `電腦 ${count(s.b, -1)}`, { size: 23 });
     },
   };
-  return duel(ctx, R, { depth: rampInt(ctx.level, 1, 4), slip: [0.45, 0.36, 0.3, 0.25, 0.2, 0.16, 0.12, 0.09, 0.06, 0.03][ctx.level], strong: 7, words: '你是紅棋，斜著往前走。跳過對方就吃掉，能吃一定要吃；走到最上面會變成王。', win: '對方沒棋可走了。', lose: '紅棋沒棋可走了。' });
+  return duel(ctx, R, { depth: rampInt(ctx.level, 2, 4), slip: [0.28, 0.24, 0.21, 0.18, 0.15, 0.13, 0.1, 0.08, 0.06, 0.03][ctx.level], strong: 7, words: '你是紅棋，斜著往前走。跳過對方就吃掉，能吃一定要吃；走到最上面會變成王。', win: '對方沒棋可走了。', lose: '紅棋沒棋可走了。' });
 }

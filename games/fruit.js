@@ -2,7 +2,7 @@ import { Scene } from '../js/core/scene.js';
 import { Floats, hearts, plate } from '../js/core/hud.js';
 import { clamp, ramp, rampInt, TAU, W, H } from '../js/core/util.js';
 
-const GOAL = [20, 26, 32, 38, 44, 50, 56, 64, 72, 80];
+const GOAL = [30, 35, 40, 45, 50, 55, 60, 66, 73, 80];
 const JUICE = [null, '#E8533F', '#FF9F2E', '#8CC63F', '#FFF3D1', '#FFE04A', '#F25BA0', '#FFB08A'];
 const G = 760;
 const LIVES = 4;
@@ -12,11 +12,13 @@ export const needs = () => ({ assets: ['fruit/bg.svg', 'fruit/bomb.svg', ...[1, 
 export default function fruit(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const goal = GOAL[lv];
+  const { free } = ctx;
+  const goal = free ? Infinity : GOAL[lv];
   const R = ramp(lv, 66, 50);
-  const bombs = lv < 2 ? 0 : ramp(lv, 0.1, 0.27);
-  const most = rampInt(lv, 2, 5);
-  const gap = ramp(lv, 1.5, 0.85);
+  const hard = () => (free ? Math.min(9, 1 + cut / 16) : lv); // 無限模式愈切愈難
+  const bombs = () => (hard() < 2 ? 0 : ramp(hard(), 0.1, 0.27));
+  const most = () => rampInt(hard(), 2, 5);
+  const gap = () => ramp(hard(), 1.5, 0.85) * (free ? Math.max(0.55, 1 - Math.max(0, cut - 130) / 500) : 1);
   const fly = [];
   const halves = [];
   const stains = [];
@@ -31,10 +33,10 @@ export default function fruit(ctx) {
   let flash = 0;
   let over = false;
   const scene = new Scene(ctx, (g) => g.drawImage(ctx.img('fruit/bg.svg'), 0, 0, W, H));
-  ctx.say(bombs ? '劃過去把水果切開，不要碰到炸彈。一刀切三顆以上有獎勵。' : '按住劃過去，把水果切開，不要讓它掉下去。');
+  ctx.say(bombs() || free ? '劃過去把水果切開，不要碰到炸彈。一刀切三顆以上有獎勵。' : '按住劃過去，把水果切開，不要讓它掉下去。');
 
   function toss(delay = 0) {
-    const bomb = r() < bombs;
+    const bomb = r() < bombs();
     const x = r.range(140, 820);
     const peak = r.range(110, 330);
     const vy = -Math.sqrt(2 * G * (H + R - peak));
@@ -54,12 +56,13 @@ export default function fruit(ctx) {
   }
   function score() {
     ctx.setProgress(cut / goal);
+    if (free) ctx.score(cut);
     if (cut >= goal && !over) { over = true; ctx.finish(`切好 ${goal} 份，水果盤可以上桌了。`); }
   }
   function harm(words) {
     life--;
     ctx.audio.hurt();
-    if (life <= 0 && !over) { over = true; ctx.fail(`${words}，切了 ${cut} 份，還差 ${goal - cut} 份。`); }
+    if (life <= 0 && !over) { over = true; ctx.fail(free ? `${words.replace(/了$/, '')}了。` : `${words}，切了 ${cut} 份，還差 ${goal - cut} 份。`); }
   }
   function slice(f, dx, dy) {
     fly.splice(fly.indexOf(f), 1);
@@ -110,10 +113,10 @@ export default function fruit(ctx) {
       if (over) return;
       wait -= dt;
       if (wait <= 0) {
-        const n = r.int(1, most);
+        const n = r.int(1, most());
         for (let i = 0; i < n; i++) toss(i * r.range(0.04, 0.16));
         // 一次丟愈多，下一批就等久一點
-        wait = gap + n * 0.22;
+        wait = gap() + n * 0.22;
       }
       for (let i = fly.length - 1; i >= 0; i--) {
         const f = fly[i];
@@ -193,7 +196,7 @@ export default function fruit(ctx) {
       }
       if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * 0.7})`; g.fillRect(0, 0, W, H); }
       hearts(g, 34, 36, life, LIVES);
-      plate(g, 800, 14, 144, 46, `${Math.min(cut, goal)} / ${goal}`, { size: 27 });
+      plate(g, 800, 14, 144, 46, free ? `${cut} 份` : `${Math.min(cut, goal)} / ${goal}`, { size: 27 });
       floats.draw(g);
     },
   };

@@ -4,14 +4,19 @@ import { Floats, hearts, plate } from '../js/core/hud.js';
 import { clamp, ramp, W, H } from '../js/core/util.js';
 
 // [幾欄, 幾排]
-const LEVELS = [[6, 2], [7, 3], [8, 3], [8, 4], [9, 4], [9, 4], [10, 4], [10, 4], [10, 5], [11, 5]];
+const LEVELS = [[8, 3], [8, 4], [9, 4], [9, 4], [10, 4], [10, 4], [10, 5], [10, 5], [11, 5], [11, 5]];
 export const needs = () => ({ assets: ['rocks/bg.svg', 'invade/ship.svg', 'invade/ufo.svg', 'invade/alien-1.svg', 'invade/alien-2.svg', 'invade/alien-3.svg'] });
 
 export default function invade(ctx) {
   const r = ctx.rand;
-  const [cols, rows] = LEVELS[ctx.level];
-  const aliens = Array.from({ length: cols * rows }, (_, i) => ({ c: i % cols, r: Math.floor(i / cols), kind: 1 + (Math.floor(i / cols) % 3), dead: false }));
-  const total = aliens.length;
+  const { free } = ctx;
+  let wave = 0;
+  const hard = () => (free ? Math.min(9, wave) : ctx.level); // 無限模式一波比一波兇
+  let [cols, rows] = LEVELS[hard()];
+  const line = () => Array.from({ length: cols * rows }, (_, i) => ({ c: i % cols, r: Math.floor(i / cols), kind: 1 + (Math.floor(i / cols) % 3), dead: false }));
+  let aliens = line();
+  let total = aliens.length;
+  let kills = 0;
   const pack = { x: 480 - (cols - 1) * 33, y: 100, dir: 1 };
   const me = { x: 480, y: 664, safe: 0 };
   let shots = [];
@@ -26,11 +31,12 @@ export default function invade(ctx) {
   const floats = new Floats();
   // 四座掩體，一小塊一小塊打掉
   const walls = [];
-  for (let k = 0; k < 4; k++) for (let y = 0; y < 3; y++) for (let x = 0; x < 6; x++) if (!(y === 2 && x > 1 && x < 4)) walls.push({ x: 150 + k * 220 - 40 + x * 16, y: 560 + y * 16 });
+  const buildWalls = () => { walls.length = 0; for (let k = 0; k < 4; k++) for (let y = 0; y < 3; y++) for (let x = 0; x < 6; x++) if (!(y === 2 && x > 1 && x < 4)) walls.push({ x: 150 + k * 220 - 40 + x * 16, y: 560 + y * 16 }); };
+  buildWalls();
   const at = (q) => [pack.x + q.c * 66, pack.y + q.r * 54];
   const alive = () => aliens.filter((q) => !q.dead);
-  const speed = () => ramp(ctx.level, 28, 62) * (1 + (1 - alive().length / total) * 2.4);
-  ctx.say('左右移動，砲會自己發射。在外星人走到地面之前全部打下來。');
+  const speed = () => (ramp(hard(), 28, 62) + (free ? Math.max(0, wave - 9) * 5 : 0)) * (1 + (1 - alive().length / total) * 2.4);
+  ctx.say('左右移動，砲會自己發射。在外星人走到地面之前全部打下來。' + (free ? '打完一波還有下一波。' : ''));
   const crumble = (b) => { const i = walls.findIndex((q) => Math.abs(q.x + 8 - b.x) < 11 && Math.abs(q.y + 8 - b.y) < 13); if (i < 0) return false; ctx.fx.spray(walls[i].x + 8, walls[i].y + 8, 3, { color: '#7FD6B0', speed: 100 }); walls.splice(i, 1); return true; };
   return {
     timed: true,
@@ -62,8 +68,8 @@ export default function invade(ctx) {
       pack.x += pack.dir * speed() * dt;
       if ((pack.dir > 0 && Math.max(...xs) > W - 50) || (pack.dir < 0 && Math.min(...xs) < 50)) { pack.dir = -pack.dir; pack.y += 20; }
       hop += dt * speed() * 0.05;
-      if (list.some((q) => at(q)[1] > 600)) { over = true; ctx.fail(`外星人登陸了，還剩 ${list.length} 隻。`); return; }
-      if (r() < dt * ramp(ctx.level, 0.5, 1.7)) { const q = r.pick(list); if (bombs.length < 6) { const [x, y] = at(q); bombs.push({ x, y: y + 24, v: ramp(ctx.level, 210, 330) }); } }
+      if (list.some((q) => at(q)[1] > 600)) { over = true; ctx.fail(free ? `外星人登陸了，守到第 ${wave + 1} 波。` : `外星人登陸了，還剩 ${list.length} 隻。`); return; }
+      if (r() < dt * ramp(hard(), 0.5, 1.7)) { const q = r.pick(list); if (bombs.length < 6) { const [x, y] = at(q); bombs.push({ x, y: y + 24, v: ramp(hard(), 210, 330) }); } }
       ufoWait -= dt;
       if (ufoWait <= 0 && !ufo) { ufo = { x: -80, v: 150 }; ufoWait = r.range(14, 22); }
       if (ufo) { ufo.x += ufo.v * dt; if (ufo.x > W + 80) ufo = null; }
@@ -74,12 +80,26 @@ export default function invade(ctx) {
         const hit = list.find((q) => { const [x, y] = at(q); return !q.dead && Math.abs(x - s.x) < 30 && Math.abs(y - s.y) < 24; });
         if (!hit) return true;
         hit.dead = true;
+        kills++;
+        if (free) ctx.score(kills);
         const [x, y] = at(hit);
         ctx.audio.pop();
         ctx.fx.spray(x, y, 12, { color: [['#6CBF4B', '#B497D6', '#FF9F4A'][hit.kind - 1], '#fff'], speed: 240 });
         ctx.setProgress(aliens.filter((q) => q.dead).length / total);
         return false;
       });
+      if (!alive().length && free) {
+        wave++;
+        [cols, rows] = LEVELS[hard()];
+        aliens = line();
+        total = aliens.length;
+        Object.assign(pack, { x: 480 - (cols - 1) * 33, y: 100 + Math.min(60, Math.max(0, wave - 5) * 10), dir: 1 });
+        bombs = [];
+        if (wave % 3 === 0) buildWalls();
+        ctx.audio.step();
+        floats.add(`第 ${wave + 1} 波`, 480, 380, '#FFCF33', 60);
+        return;
+      }
       if (!alive().length) { over = true; ctx.finish('外星人全部打跑了。'); return; }
       bombs = bombs.filter((b) => {
         b.y += b.v * dt;
@@ -89,7 +109,7 @@ export default function invade(ctx) {
         me.safe = 1.8;
         ctx.audio.hurt();
         ctx.fx.spray(me.x, me.y, 20, { color: ['#FFCF33', '#E8533F'], speed: 280 });
-        if (lives <= 0) { over = true; ctx.fail(`砲台被打壞了，還剩 ${alive().length} 隻。`); }
+        if (lives <= 0) { over = true; ctx.fail(free ? `砲台被打壞了，守到第 ${wave + 1} 波。` : `砲台被打壞了，還剩 ${alive().length} 隻。`); }
         return false;
       });
     },
@@ -111,7 +131,7 @@ export default function invade(ctx) {
       for (const b of bombs) { g.beginPath(); for (let k = 0; k < 4; k++) g.lineTo(b.x + (k % 2 ? 6 : -6), b.y - k * 8); g.stroke(); }
       if (!blink(me.safe, clock) && lives > 0) pic(g, ctx.img('invade/ship.svg'), me.x, me.y, 80);
       hearts(g, 40, 30, lives, Math.max(3, lives));
-      plate(g, 800, 8, 144, 42, `剩 ${alive().length} 隻`, { size: 23 });
+      plate(g, 800, 8, 144, 42, free ? `${kills} 隻` : `剩 ${alive().length} 隻`, { size: 23 });
       floats.draw(g);
     },
   };

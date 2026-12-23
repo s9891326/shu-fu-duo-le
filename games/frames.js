@@ -40,7 +40,7 @@ export default function frames(ctx) {
   const r = ctx.rand;
   const hold = lv >= FROM_HOLD;
   const tolerance = hold ? ramp(lv, 0.034, 0.014) : 0.02;
-  const list = place(lv + 4, r).map((f, i) => {
+  const list = place([6, 7, 8, 8, 9, 10, 11, 11, 12, 13][lv], r).map((f, i) => {
     // 後面的關卡混進幾幅「只歪一點點」的，要仔細看
     const subtle = hold && i % 3 === 2;
     const tilt = subtle ? r.range(0.05, 0.08) : r.range(MAX_TILT[lv] * 0.35, MAX_TILT[lv]);

@@ -9,8 +9,8 @@ const X0 = 60;
 const Y0 = 78;
 // goal：吃幾顆；wall：撞到圍籬會不會輸（前面幾關會從另一邊鑽出來）；rocks：石頭數
 const LEVELS = [
-  { goal: 10 }, { goal: 14 }, { goal: 16, rocks: 6 }, { goal: 16, wall: true }, { goal: 20, wall: true, rocks: 8 },
-  { goal: 24, rocks: 16 }, { goal: 24, wall: true, rocks: 12 }, { goal: 28, wall: true, rocks: 16 }, { goal: 32, wall: true, rocks: 20 }, { goal: 40, wall: true, rocks: 24 },
+  { goal: 16, rocks: 5 }, { goal: 18, wall: true }, { goal: 20, rocks: 10 }, { goal: 22, wall: true, rocks: 6 }, { goal: 24, wall: true, rocks: 10 },
+  { goal: 28, rocks: 18 }, { goal: 28, wall: true, rocks: 14 }, { goal: 30, wall: true, rocks: 16 }, { goal: 34, wall: true, rocks: 20 }, { goal: 40, wall: true, rocks: 24 },
 ];
 const FOOD = ['m-3', 'm-5', 'm-6', 'm-7', 'm-2'];
 const DIRS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
@@ -20,8 +20,9 @@ export const needs = () => ({ assets: ['snake/bg.svg', 'snake/head.svg', 'snake/
 export default function snake(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const { goal, wall = false, rocks: count = 0 } = LEVELS[lv];
-  const pace = ramp(lv, 0.165, 0.105); // 走一格要幾秒
+  const { free } = ctx;
+  const { goal, wall = false, rocks: count = 0 } = free ? { goal: Infinity, wall: true, rocks: 6 } : LEVELS[lv];
+  const pace = () => (free ? Math.max(0.075, 0.15 - ate * 0.0012) : ramp(lv, 0.165, 0.105)); // 走一格要幾秒
   const key = (x, y) => y * COLS + x;
   const body = [[8, 7], [7, 7], [6, 7], [5, 7]]; // 第一個是頭
   const rocks = new Set();
@@ -51,7 +52,7 @@ export default function snake(ctx) {
     g.drawImage(ctx.img('snake/bg.svg'), 0, 0, W, H);
     for (const k of rocks) g.drawImage(ctx.img('onestroke/rock.svg'), X0 + (k % COLS) * S - 1, Y0 + Math.floor(k / COLS) * S - 1, S + 2, S + 2);
   });
-  ctx.say(`吃 ${goal} 顆水果。用方向鍵，或往想去的方向滑動。${wall ? '撞到圍籬會輸。' : '圍籬可以穿過去，從另一邊出來。'}`);
+  ctx.say(`${free ? '一直吃，看能長到多長，愈吃走得愈快。' : `吃 ${goal} 顆水果。`}用方向鍵，或往想去的方向滑動。${wall ? '撞到圍籬會輸。' : '圍籬可以穿過去，從另一邊出來。'}`);
 
   function empty() {
     const used = new Set([...rocks, ...body.map((q) => key(...q))]);
@@ -60,7 +61,7 @@ export default function snake(ctx) {
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!used.has(key(x, y))) free.push([x, y]);
     return r.pick(free);
   }
-  const put = () => { const [x, y] = empty(); food = { x, y, img: r.pick(FOOD), t: 0 }; };
+  const put = () => { const q = empty(); if (!q) { over = true; ctx.finish('整個菜園都被你佔滿了。'); return; } const [x, y] = q; food = { x, y, img: r.pick(FOOD), t: 0 }; };
   put();
 
   function turn(d) {
@@ -75,7 +76,7 @@ export default function snake(ctx) {
     ctx.audio.hurt();
     const [x, y] = mid(body[0]);
     ctx.fx.spray(x, y, 20, { color: ['#FFCF33', '#fff', '#6CBF4B'], speed: 300, kind: 'star', r: 15 });
-    ctx.fail(`${words}，吃了 ${ate} 顆，還差 ${Math.max(1, goal - ate)} 顆。`);
+    ctx.fail(free ? `${words}了，身體有 ${body.length} 節。` : `${words}，吃了 ${ate} 顆，還差 ${Math.max(1, goal - ate)} 顆。`);
   }
   const mid = ([x, y]) => [X0 + (x + 0.5) * S, Y0 + (y + 0.5) * S];
 
@@ -103,13 +104,15 @@ export default function snake(ctx) {
       ctx.fx.spray(px, py, 9, { color: ['#E8533F', '#FFCF33', '#fff'], speed: 200, r: 6 });
       if (n > 1) floats.add(`大西瓜 +${n}`, px, py - 24, '#FFCF33', 36);
       ctx.setProgress(ate / goal);
+      if (free) ctx.score(ate);
       if (ate >= goal) { over = true; ctx.finish('吃飽了，準備結蛹變蝴蝶。'); }
     };
     if (x === food.x && y === food.y) {
       eat(1);
       if (over) return;
       put();
-      if (ate % 6 === 0 && !bonus) { const [bx, by] = empty(); bonus = { x: bx, y: by, t: 7 }; }
+      const spare = ate % 6 === 0 && !bonus && empty();
+      if (spare) { const [bx, by] = spare; bonus = { x: bx, y: by, t: 7 }; }
     } else if (bonus && x === bonus.x && y === bonus.y) { bonus = null; eat(3); }
   }
 
@@ -144,7 +147,7 @@ export default function snake(ctx) {
       food.t = Math.min(1, food.t + dt * 5);
       if (over) return;
       if (bonus) { bonus.t -= dt; if (bonus.t <= 0) bonus = null; }
-      t += dt / pace;
+      t += dt / pace();
       while (t >= 1 && !over) { t -= 1; step(); }
     },
     draw(g) {
@@ -192,7 +195,7 @@ export default function snake(ctx) {
       g.drawImage(ctx.img(dead ? 'snake/dead.svg' : 'snake/head.svg'), -30, -30, 60, 60);
       g.restore();
       g.restore();
-      plate(g, 400, 10, 160, 48, `${ate} / ${goal} 顆`, { size: 26, fill: '#FFF3D1' });
+      plate(g, 400, 10, 160, 48, free ? `${ate} 顆` : `${ate} / ${goal} 顆`, { size: 26, fill: '#FFF3D1' });
       if (bonus) text(g, `西瓜 ${Math.ceil(bonus.t)}`, 640, 35, { size: 26 });
       floats.draw(g);
     },

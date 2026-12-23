@@ -50,7 +50,7 @@ export default function gomoku(ctx) {
     },
     winner: (s) => (s.line ? s.b[s.at] : s.n === N * N ? 0 : undefined),
     choose(s, depth, r, noise) {
-      const care = noise ? ramp(ctx.level, 0.35, 0.78) : 0.95; // 電腦有多注意你的棋
+      const care = noise ? ramp(ctx.level, 0.48, 0.78) : 0.95; // 電腦有多注意你的棋
       let best = [-1, null];
       for (const i of R.moves(s)) {
         const mine = power(s.b, i, s.turn);
@@ -83,5 +83,5 @@ export default function gomoku(ctx) {
       if (ui.tip !== null) ring(ui.tip, '#fff', 20);
     },
   };
-  return duel(ctx, R, { depth: 1, slip: ramp(ctx.level, 0.3, 0.05), noise: ramp(ctx.level, 1.4, 0.6), words: '你下黑棋先手，先把五顆連成一線就贏。', win: '五顆連成一線。', lose: '白棋先連成五顆了。' });
+  return duel(ctx, R, { depth: 1, slip: ramp(ctx.level, 0.2, 0.05), noise: ramp(ctx.level, 1.15, 0.6), words: '你下黑棋先手，先把五顆連成一線就贏。', win: '五顆連成一線。', lose: '白棋先連成五顆了。' });
 }

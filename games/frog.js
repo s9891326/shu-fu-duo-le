@@ -21,8 +21,11 @@ export const needs = () => ({
 export default function frog(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
+  const { free } = ctx;
   const map = MAPS[lv];
   const speed = ramp(lv, 0.85, 1.5);
+  let round = 0;
+  let sent = 0;
   const homes = Array.from({ length: HOMES[lv] }, (_, i) => ({ x: (W * (i + 0.5)) / HOMES[lv], got: 0 }));
   const lanes = [...map].map((kind, i) => {
     const lane = { kind, y: Y0 + (i + 0.5) * C, dir: i % 2 ? 1 : -1, v: 0, list: [], span: W + 300 };
@@ -49,7 +52,7 @@ export default function frog(ctx) {
   let over = false;
   let start = null;
   const scene = new Scene(ctx, paint);
-  ctx.say(`把 ${homes.length} 隻青蛙送到對岸的荷葉上。點哪邊就往哪邊跳，也可以滑動或用方向鍵。`);
+  ctx.say(`${free ? '一直送青蛙過河，送滿一輪車子就變快' : `把 ${homes.length} 隻青蛙送到對岸的荷葉上`}。點哪邊就往哪邊跳，也可以滑動或用方向鍵。`);
 
   const rowY = (row) => Y0 + (row + 0.5) * C;
   const at = (q, lane) => ((((q.x + clock * lane.v * lane.dir) % lane.span) + lane.span) % lane.span) - 150;
@@ -82,7 +85,7 @@ export default function frog(ctx) {
     if (wet) { ctx.audio.hit({ f: 700, q: 0.5, t: 0.35, gain: 0.5 }); ctx.fx.spray(x, y, 20, { color: ['#fff', '#BFE9F8'], speed: 260, g: 600, r: 7, up: 120 }); } else ctx.fx.spray(x, y, 12, { color: ['#fff', '#6CBF4B'], speed: 220, kind: 'star', r: 14 });
     floats.add(words, clamp(x, 120, 840), y - 30, '#fff', 34);
     me.words = words;
-    if (!life) { over = true; ctx.fail(`${words}，送到家 ${homes.filter((h) => h.got).length} 隻，還差 ${homes.filter((h) => !h.got).length} 隻。`); }
+    if (!life) { over = true; ctx.fail(free ? `${words}，撐到第 ${round + 1} 輪。` : `${words}，送到家 ${homes.filter((h) => h.got).length} 隻，還差 ${homes.filter((h) => !h.got).length} 隻。`); }
   }
   function reset() { Object.assign(me, { x: W / 2, row: 11, from: null, t: 1, face: 0, dead: 0 }); }
   function land() {
@@ -96,6 +99,17 @@ export default function frog(ctx) {
       ctx.fx.sparkle(h.x, lane.y, 6, 40);
       floats.add('到家！', h.x, lane.y + 50, '#FFCF33', 36);
       ctx.setProgress(n / homes.length);
+      if (free) ctx.score(++sent);
+      if (free && n === homes.length) {
+        round++;
+        for (const q of homes) q.got = 0;
+        for (const q of lanes) q.v *= 1.1;
+        life = Math.min(LIVES, life + 1);
+        ctx.audio.step();
+        floats.add(`第 ${round + 1} 輪，變快了`, 480, 340, '#FFCF33', 50);
+        reset();
+        return;
+      }
       if (n === homes.length) { over = true; ctx.finish('青蛙全部到家了。'); } else reset();
     } else if (lane.kind === 'W' && !ride(me.row, me.x)) die('噗通', true);
   }
@@ -176,7 +190,7 @@ export default function frog(ctx) {
         toad(g, me.t < 1 ? 'jump' : 'frog', x, y - up * 8, me.face, 52 + up * 12);
       } else if (!me.wet) toad(g, 'flat', ...pos(), 0, 58);
       hearts(g, 34, 24, life, LIVES, 34);
-      plate(g, 800, 4, 144, 40, `${homes.filter((h) => h.got).length} / ${homes.length} 隻`, { size: 23 });
+      plate(g, 800, 4, 144, 40, free ? `${sent} 隻` : `${homes.filter((h) => h.got).length} / ${homes.length} 隻`, { size: 23 });
       floats.draw(g);
     },
   };

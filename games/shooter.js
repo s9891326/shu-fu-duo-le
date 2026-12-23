@@ -17,11 +17,15 @@ export const needs = () => ({ assets: ['shooter/bg.svg', 'shooter/host.svg', 'sh
 export default function shooter(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const colors = rampInt(lv, 3, 6);
-  const patience = rampInt(lv, 8, 5); // 幾次沒消到就壓下來一排
-  const stones = lv < 5 ? 0 : ramp(lv, 0.03, 0.09);
+  const { free } = ctx;
+  let popped = 0;
+  const colors = free ? 4 : rampInt(lv, 3, 6);
+  // 幾次沒消到就壓下來一排；無限模式是每射幾次就壓一排，愈來愈快
+  const patience = () => (free ? Math.max(3, 7 - Math.floor(popped / 90)) : rampInt(lv, 8, 5));
+  const stones = lv < 5 || free ? 0 : ramp(lv, 0.03, 0.09);
   const guide = ramp(lv, 900, 330);
-  const kinds = r.shuffle([1, 2, 3, 4, 5, 6]).slice(0, colors);
+  const paints = r.shuffle([1, 2, 3, 4, 5, 6]);
+  let kinds = paints.slice(0, colors);
   let odd = 0; // 第 0 排是不是往右縮半顆
   const inset = (row) => (row + odd) % 2;
   const size = (row) => COLS - inset(row);
@@ -61,7 +65,7 @@ export default function shooter(ctx) {
     g.setLineDash([]);
   });
   const tip = '瞄準後放開，三顆同色就會破。點左下角那顆可以換球。';
-  ctx.say(tip);
+  ctx.say(free ? `${tip}每射幾次就會壓下來一排。` : tip);
 
   const near = (row, col) => {
     const s = inset(row);
@@ -130,6 +134,13 @@ export default function shooter(ctx) {
   }
   const trim = () => { while (grid.length && grid.at(-1).every((k) => k === null)) grid.pop(); };
 
+  function press() {
+    misses = 0;
+    odd = 1 - odd;
+    grid.unshift(makeRow(0, null, 0));
+    slide = 1;
+    ctx.audio.boom();
+  }
   function settle(cell, k) {
     put(cell, k);
     const same = group(cell, k);
@@ -151,24 +162,28 @@ export default function shooter(ctx) {
       else if (combo > 1) floats.add(`連消 ${combo} 次`, clamp(x, 330, 630), y + 40, '#fff', 34);
       if (drop.length >= 10) ctx.event('avalanche');
       ctx.audio.coin(Math.min(12, combo + drop.length));
+      if (free) {
+        popped += same.length + drop.length;
+        ctx.score(popped);
+        // 打得愈多顏色愈多
+        kinds = paints.slice(0, Math.min(6, 4 + Math.floor(popped / 150)));
+        misses++;
+      }
     } else {
       combo = 0;
       misses++;
       ctx.audio.thud();
-      if (misses >= patience) {
-        misses = 0;
-        odd = 1 - odd;
-        grid.unshift(makeRow(0, null, 0));
-        slide = 1;
-        ctx.audio.boom();
+      if (misses >= patience() && !free) {
+        press();
         ctx.say('壓下來一排了。先消得到的，再想漂亮的。');
       }
     }
     trim();
+    if (free) { if (misses >= patience()) press(); while (grid.length < 4) press(); }
     most = Math.max(most, alive().length);
     const left = alive().length;
     ctx.setProgress(1 - left / most);
-    if (!left) { over = true; ctx.finish('泡泡全部清光了。'); } else if (grid.length > DEAD) { over = true; ctx.fail(`泡泡碰到底線了，還剩 ${left} 顆。`); }
+    if (!left) { over = true; ctx.finish('泡泡全部清光了。'); } else if (grid.length > DEAD) { over = true; ctx.fail(free ? '泡泡碰到底線了。' : `泡泡碰到底線了，還剩 ${left} 顆。`); }
     // 場上已經沒有的顏色就不要再給
     const has = new Set(alive());
     if (!over) { if (!has.has(now)) now = draw1(); if (!has.has(next)) next = draw1(); }
@@ -287,8 +302,9 @@ export default function shooter(ctx) {
       text(g, '換', NEXT.x, NEXT.y - 34, { size: 20 });
       if (shot) ball(g, shot.k, shot.x, shot.y);
       // 還能失誤幾次
-      const left = patience - misses;
-      for (let i = 0; i < patience; i++) {
+      const all = patience();
+      const left = all - misses;
+      for (let i = 0; i < all; i++) {
         g.fillStyle = i < left ? '#fff' : 'rgba(255,255,255,.25)';
         g.strokeStyle = '#12343B';
         g.lineWidth = 3;
@@ -297,7 +313,7 @@ export default function shooter(ctx) {
         g.fill();
         g.stroke();
       }
-      plate(g, 790, 14, 154, 46, `剩 ${alive().length} 顆`, { size: 24 });
+      plate(g, 790, 14, 154, 46, free ? `${popped} 顆` : `剩 ${alive().length} 顆`, { size: 24 });
       floats.draw(g);
     },
   };

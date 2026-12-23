@@ -15,15 +15,15 @@ const FACES = {
 };
 // strips：膜被裁成幾條；glue：撕完貼紙會留殘膠，要再擦掉
 const LEVELS = [
-  { art: 1, labels: 1, strips: 1 },
-  { art: 2, labels: 3, strips: 1 },
-  { art: 3, labels: 4, strips: 1 },
-  { art: 4, labels: 5, strips: 1, glue: 0.3 },
-  { art: 5, labels: 6, strips: 2, glue: 0.26 },
-  { art: 6, labels: 5, strips: 3, glue: 0.2 },
-  { art: 2, labels: 8, strips: 3, glue: 0.2 },
-  { art: 1, labels: 8, strips: 4, glue: 0.17 },
-  { art: 3, labels: 11, strips: 5, glue: 0.14 },
+  { art: 2, labels: 4, strips: 1 },
+  { art: 1, labels: 5, strips: 2 },
+  { art: 3, labels: 6, strips: 2 },
+  { art: 4, labels: 6, strips: 2, glue: 0.28 },
+  { art: 5, labels: 8, strips: 2, glue: 0.24 },
+  { art: 6, labels: 6, strips: 3, glue: 0.2 },
+  { art: 2, labels: 9, strips: 3, glue: 0.18 },
+  { art: 1, labels: 9, strips: 4, glue: 0.16 },
+  { art: 3, labels: 12, strips: 5, glue: 0.13 },
   { art: 5, labels: 14, strips: 6, glue: 0.11 },
 ];
 const COLORS = ['#FFCF33', '#F2789F', '#5CC3E8', '#E8533F', '#B7D968'];

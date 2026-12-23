@@ -2,7 +2,7 @@ import { ARROWS, backdrop, codeOf, COLORS, Grid, SIDES, swiper, tile } from '../
 import { text } from '../js/core/hud.js';
 import { near } from '../js/core/kit.js';
 
-const LEVELS = [[3, 8], [3, 20], [3, 60], [4, 20], [4, 45], [4, 90], [4, 160], [5, 80], [5, 160], [5, 300]];
+const LEVELS = [[3, 80], [4, 30], [4, 60], [4, 110], [4, 170], [4, 260], [5, 80], [5, 160], [5, 300], [5, 500]];
 export const needs = () => ({});
 
 export default function slide15(ctx) {

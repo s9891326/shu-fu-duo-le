@@ -3,7 +3,7 @@ import { plate } from '../js/core/hud.js';
 import { TAU } from '../js/core/util.js';
 
 // [欄, 列, 幾塊起司, 是不是暗的]
-const LEVELS = [[8, 6, 1], [10, 7, 2], [12, 9, 2], [14, 10, 3], [12, 9, 3, 1], [17, 12, 3], [19, 14, 4], [16, 11, 4, 1], [23, 16, 5], [21, 15, 5, 1]];
+const LEVELS = [[14, 10, 3], [17, 12, 3], [12, 9, 3, 1], [19, 14, 4], [21, 15, 4], [16, 11, 4, 1], [24, 17, 5], [19, 14, 5, 1], [27, 19, 6], [23, 16, 5, 1]];
 export const needs = () => ({ assets: ['maze/mouse.svg', 'maze/cheese.svg'] });
 
 export default function maze(ctx) {

@@ -1,7 +1,7 @@
 import { backdrop, disc, Grid, tile } from '../js/core/kit.js';
 import { TAU } from '../js/core/util.js';
 
-const LEVELS = [[3, 2], [3, 4], [4, 4], [4, 6], [5, 5], [5, 8], [5, 11], [6, 10], [6, 14], [7, 18]];
+const LEVELS = [[4, 5], [4, 8], [5, 6], [5, 9], [5, 13], [6, 10], [6, 15], [6, 20], [7, 18], [7, 28]];
 export const needs = () => ({});
 
 export default function lights(ctx) {

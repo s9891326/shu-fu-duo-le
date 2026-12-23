@@ -1,6 +1,6 @@
 import { pic } from '../js/core/kit.js';
 import { blink } from '../js/core/arcade.js';
-import { bar, hearts, shadow } from '../js/core/hud.js';
+import { bar, hearts, plate, shadow } from '../js/core/hud.js';
 import { ramp, TAU, W, H } from '../js/core/util.js';
 
 const GROUND = 580;
@@ -10,16 +10,19 @@ export const needs = () => ({ assets: ['dino/run-1.svg', 'dino/run-2.svg', 'dino
 export default function dino(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
+  const { free } = ctx;
   const speed0 = ramp(lv, 380, 560);
-  const goal = ramp(lv, 9000, 24000);
-  const list = [];
+  const goal = free ? Infinity : ramp(lv, 12000, 24000);
+  const fast = (x) => (free ? Math.min(860, 430 + x / 110) : speed0); // 無限模式愈跑愈快
+  let list = [];
   let next = 1100;
-  while (next < goal - 500) {
+  const grow = (to) => { while (next < to) {
     const bird = lv > 1 && r() < 0.18 + lv * 0.02;
     // 低的鳥要跳過去，高的鳥要蹲下
     if (bird) list.push({ x: next, bird: r() < 0.5 ? 'low' : 'high', w: 76 }); else { const n = r.int(1, lv < 2 ? 2 : 3); list.push({ x: next, n, w: n * 46 }); }
-    next += speed0 * r.range(ramp(lv, 1.35, 1.05), 2);
-  }
+    next += fast(next) * r.range(ramp(lv, 1.35, 1.05), 2);
+  } };
+  grow(free ? 4000 : goal - 500);
   const me = { y: 0, v: 0, safe: 0, low: false };
   let run = 0;
   let lives = 3;
@@ -27,7 +30,7 @@ export default function dino(ctx) {
   let over = false;
   let press = false;
   let queued = 0;
-  const speed = () => speed0 * (1 + (run / goal) * 0.18);
+  const speed = () => fast(run) * (1 + (run / goal) * 0.18);
   ctx.say(lv > 1 ? '點上半部跳起來，按住下半部蹲下。鍵盤用上下鍵，空白鍵也能跳。' : '點一下就跳，跳過仙人掌。');
   const jump = () => { if (me.y >= 0 && !over) { me.v = -930; me.y = -0.1; ctx.audio.tone({ f: 300, to: 620, t: 0.12, type: 'triangle', gain: 0.22 }); } else queued = 0.14; };
   return {
@@ -49,6 +52,7 @@ export default function dino(ctx) {
       clock += dt;
       if (over) return;
       run += speed() * dt;
+      if (free) { list = list.filter((q) => q.x > run - 300); grow(run + 4000); ctx.score(Math.floor(run / 50)); }
       queued = Math.max(0, queued - dt);
       const low = press || ctx.keys.has('ArrowDown');
       me.v += (low && me.y < 0 ? 5200 : 2600) * dt;
@@ -67,7 +71,7 @@ export default function dino(ctx) {
       me.safe = 1.6;
       ctx.audio.hurt();
       ctx.fx.spray(X, GROUND - 50 + me.y, 14, { color: ['#4FC4A0', '#fff'], speed: 240 });
-      if (!lives) { over = true; ctx.fail(`跑了 ${Math.round(run / 50)} 公尺，終點在 ${Math.round(goal / 50)} 公尺。`); }
+      if (!lives) { over = true; ctx.fail(free ? '撞太多次，跑不動了。' : `跑了 ${Math.round(run / 50)} 公尺，終點在 ${Math.round(goal / 50)} 公尺。`); }
     },
     draw(g) {
       const night = (Math.sin(run / 3500 - 1.2) + 1) / 2;
@@ -103,7 +107,7 @@ export default function dino(ctx) {
       shadow(g, X, GROUND + 4, 40 + me.y * 0.08);
       if (!blink(me.safe, clock) || over) { if (me.low) pic(g, ctx.img('dino/duck.svg'), X + 8, GROUND - 28, 112); else pic(g, ctx.img(`dino/run-${me.y < 0 || Math.floor(clock * 10) % 2 ? 1 : 2}.svg`), X, GROUND - 46 + me.y, 98); }
       hearts(g, 40, 30, lives, 3);
-      bar(g, 300, 18, 600, 24, run / goal, '#6CBF4B');
+      if (free) plate(g, 760, 8, 184, 44, `${Math.floor(run / 50)} 公尺`, { size: 25 }); else bar(g, 300, 18, 600, 24, run / goal, '#6CBF4B');
     },
   };
 }

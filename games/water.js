@@ -3,8 +3,8 @@ import { clamp, easeOut, lerp, TAU, W, H } from '../js/core/util.js';
 
 // colors：幾種顏色；hidden：底下幾層看不到，倒出來才知道
 const LEVELS = [
-  { colors: 3 }, { colors: 4 }, { colors: 5 }, { colors: 6 }, { colors: 7 },
-  { colors: 6, hidden: true }, { colors: 8 }, { colors: 9 }, { colors: 8, hidden: true }, { colors: 10 },
+  { colors: 5 }, { colors: 6 }, { colors: 7 }, { colors: 6, hidden: true }, { colors: 8 },
+  { colors: 7, hidden: true }, { colors: 9 }, { colors: 8, hidden: true }, { colors: 10 }, { colors: 10, hidden: true },
 ];
 const CAP = 4;
 const COLORS = ['#E8533F', '#FFCF33', '#3E8FD8', '#4FB36B', '#F2789F', '#8A6FCB', '#F29B30', '#5CD3D9', '#8A5A2E', '#C9D94A'];

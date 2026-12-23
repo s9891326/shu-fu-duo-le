@@ -3,7 +3,7 @@
 import { explore, parse } from '../games/parking.js';
 import { rng } from '../js/core/util.js';
 
-const TARGETS = [3, 5, 7, 9, 11, 14, 17, 20, 24, 28];
+const TARGETS = [8, 10, 13, 16, 19, 22, 25, 29, 33, 38];
 const seconds = Number(process.argv[2] || 40);
 const r = rng(Number(process.argv[3] || 1));
 const found = {};

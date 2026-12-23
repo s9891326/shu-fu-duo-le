@@ -73,8 +73,8 @@ export default function darkchess(ctx) {
   const r = ctx.rand;
   const grid = new Grid(C, 4, [40, 170, 880, 440], 110);
   let b = r.shuffle([0, 1].flatMap((side) => COUNT.flatMap((n, k) => Array.from({ length: n }, () => ({ side, k, up: false })))));
-  const depth = [1, 1, 2, 2, 2, 3, 3, 3, 3, 4][ctx.level];
-  const slip = ramp(ctx.level, 0.45, 0.04);
+  const depth = [1, 2, 2, 2, 3, 3, 3, 3, 3, 4][ctx.level];
+  const slip = ramp(ctx.level, 0.3, 0.04);
   let my = null; // 第一次翻到什麼顏色就是哪一邊
   let turn = 1;
   let wait = 0;

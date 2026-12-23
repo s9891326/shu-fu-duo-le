@@ -3,7 +3,7 @@ import { card, deck, rank, seek } from '../js/core/cards.js';
 import { plate, text } from '../js/core/hud.js';
 
 // [幾層, 牌堆可以翻幾輪]
-const LEVELS = [[4, 9], [5, 9], [5, 3], [6, 9], [6, 3], [7, 9], [6, 2], [7, 4], [7, 3], [7, 2]];
+const LEVELS = [[5, 3], [5, 2], [6, 4], [6, 3], [6, 2], [7, 6], [7, 5], [7, 4], [7, 3], [7, 2]];
 export const needs = () => ({});
 const S = 96;
 const sum = (a, b) => rank(a) + rank(b) + 2;

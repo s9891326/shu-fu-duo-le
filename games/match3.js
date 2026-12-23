@@ -2,7 +2,7 @@ import { backdrop, Grid, pic, tile } from '../js/core/kit.js';
 import { Floats, plate } from '../js/core/hud.js';
 
 // [幾種水果, 每種要收幾顆, 收幾種, 幾步]
-const LEVELS = [[5, 12, 1, 18], [5, 12, 2, 20], [5, 16, 2, 22], [5, 14, 3, 22], [6, 14, 2, 24], [6, 14, 3, 27], [6, 18, 3, 30], [6, 16, 4, 31], [6, 20, 4, 36], [6, 24, 4, 40]];
+const LEVELS = [[5, 16, 2, 20], [5, 14, 3, 21], [6, 14, 2, 21], [6, 14, 3, 25], [6, 16, 3, 27], [6, 15, 4, 29], [6, 18, 4, 33], [6, 20, 4, 35], [6, 22, 4, 37], [6, 24, 4, 39]];
 const N = 8;
 const KIND = [3, 5, 1, 7, 8, 9]; // 顏色差很多的六種水果
 const SWAPS = [[1, 0], [0, 1]];
@@ -10,7 +10,10 @@ export const needs = () => ({ assets: KIND.map((k) => `merge/m-${k}.svg`) });
 
 export default function match3(ctx) {
   const r = ctx.rand;
-  const [kinds, each, how, steps] = LEVELS[ctx.level];
+  const { free } = ctx;
+  let [kinds, each, how, steps] = free ? [6, 8, 3, 15] : LEVELS[ctx.level];
+  let round = 0;
+  let sum = 0;
   const grid = new Grid(N, N, [250, 20, 680, 680], 85);
   const b = Array(N * N);
   const at = (x, y) => (x < 0 || y < 0 || x >= N || y >= N ? null : b[x + y * N]);
@@ -43,8 +46,9 @@ export default function match3(ctx) {
     return out.sort((p, q) => q[2] - p[2]);
   };
   const left = Array(kinds).fill(0);
-  r.shuffle([...left.keys()]).slice(0, how).forEach((k) => { left[k] = each; });
-  const want = left.map((v, k) => (v ? k : -1)).filter((k) => k >= 0);
+  let want = [];
+  const order = () => { r.shuffle([...left.keys()]).slice(0, how).forEach((k) => { left[k] = each; }); want = left.map((v, k) => (v ? k : -1)).filter((k) => k >= 0); };
+  order();
   const fill = () => { do { for (let i = 0; i < N * N; i++) b[i] = make(i % N, Math.floor(i / N)); } while (lines().hit.size || !options().length); };
   fill();
   const floats = new Floats();
@@ -56,13 +60,14 @@ export default function match3(ctx) {
   let over = false;
   let tip = null;
   let t = 0;
-  ctx.say('交換相鄰的兩顆，三顆以上連成一線就收走。把左邊的份量收齊。');
+  ctx.say('交換相鄰的兩顆，三顆以上連成一線就收走。把左邊的份量收齊。' + (free ? '收齊一張單就補步數，換下一張。' : ''));
   function clear() {
     const { hit, runs } = lines();
     if (!hit.size) return false;
     chain++;
     ctx.audio.pop();
     ctx.audio.coin(chain * 2);
+    if (free) { sum += hit.size * chain; ctx.score(sum); }
     for (const i of hit) {
       const c = b[i];
       left[c.k] = Math.max(0, left[c.k] - 1);
@@ -115,13 +120,25 @@ export default function match3(ctx) {
       if (busy > 0) return;
       if (back) { swap(...back); place(); back = null; busy = 0.12; ctx.audio.thud(); return; }
       if (clear() || over) return;
-      if (left.every((v) => !v)) { over = true; if (moves >= 8) ctx.event('spare'); ctx.finish(`水果收齊了，還剩 ${moves} 步。`); } else if (moves <= 0) { over = true; ctx.fail(`步數用完了，還差 ${left.reduce((s, v) => s + v, 0)} 顆。`); } else if (!options().length) { fill(); ctx.say('沒得換了，重新洗牌。'); }
+      if (left.every((v) => !v) && free) {
+        round++;
+        each = 8 + round * 2;
+        const more = Math.max(7, 12 - Math.floor(round / 2));
+        moves += more;
+        order();
+        ctx.audio.step();
+        floats.add(`第 ${round + 1} 張單，多 ${more} 步`, 590, 340, '#FFCF33', 46);
+        if (!options().length) fill();
+        return;
+      }
+      if (left.every((v) => !v)) { over = true; if (moves >= 8) ctx.event('spare'); ctx.finish(`水果收齊了，還剩 ${moves} 步。`); } else if (moves <= 0) { over = true; ctx.fail(free ? `步數用完了，做到第 ${round + 1} 張單。` : `步數用完了，還差 ${left.reduce((s, v) => s + v, 0)} 顆。`); } else if (!options().length) { fill(); ctx.say('沒得換了，重新洗牌。'); }
     },
     draw(g) {
       backdrop(g, '#8ED1C6');
       tile(g, 26, 40, 200, 90 + want.length * 86, '#FFF3D1', { shine: false });
       plate(g, 46, 56, 160, 50, `${moves} 步`, { fill: moves < 5 ? '#F2789F' : '#FFCF33' });
       want.forEach((k, i) => { const y = 160 + i * 84; pic(g, ctx.img(`merge/m-${KIND[k]}.svg`), 78, y, 64); plate(g, 122, y - 24, 84, 48, left[k] ? String(left[k]) : '好了', { size: 25, fill: left[k] ? '#fff' : '#BFE3A8' }); });
+      if (free) plate(g, 46, 620, 160, 50, `${sum} 分`, { size: 25 });
       grid.frame(g, '#2C6E6A', 8);
       for (let i = 0; i < N * N; i++) { const [x, y] = grid.mid(i % N, Math.floor(i / N)); g.fillStyle = (i % N + Math.floor(i / N)) % 2 ? '#3C827D' : '#357772'; g.fillRect(x - grid.s / 2, y - grid.s / 2, grid.s, grid.s); }
       g.save();

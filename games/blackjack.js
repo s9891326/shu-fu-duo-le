@@ -3,7 +3,7 @@ import { card, deck, rank } from '../js/core/cards.js';
 import { Floats, plate, text } from '../js/core/hud.js';
 
 // [一開始的籌碼, 目標]
-const LEVELS = [[500, 600], [500, 650], [500, 700], [500, 750], [500, 800], [500, 850], [500, 900], [400, 800], [400, 850], [300, 700]];
+const LEVELS = [[500, 700], [500, 750], [500, 800], [500, 850], [500, 900], [500, 950], [500, 1000], [400, 850], [400, 900], [300, 750]];
 export const needs = () => ({});
 
 export const total = (hand) => { let n = hand.reduce((s, c) => s + Math.min(10, rank(c) + 1), 0); const soft = hand.some((c) => !rank(c)) && n <= 11; if (soft) n += 10; return { n, soft }; };

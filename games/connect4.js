@@ -33,5 +33,5 @@ export default function connect4(ctx) {
       if (ui.tip !== null && ui.tip !== undefined) { const [x] = grid.mid(ui.tip, 0); tile(g, x - 20, 58 + Math.sin(ui.clock * 6) * 5, 40, 26, '#fff'); }
     },
   };
-  return duel(ctx, R, { depth: rampInt(ctx.level, 1, 4), slip: [0.4, 0.3, 0.25, 0.2, 0.17, 0.15, 0.13, 0.11, 0.09, 0.07][ctx.level], strong: 7, words: '點一排，棋子就掉到最下面。先把四顆紅的連成一線就贏，直的橫的斜的都可以。', win: '四顆連成一線。', lose: '電腦先連成四顆了。' });
+  return duel(ctx, R, { depth: rampInt(ctx.level, 2, 4), slip: [0.24, 0.21, 0.19, 0.17, 0.15, 0.13, 0.12, 0.1, 0.08, 0.06][ctx.level], strong: 7, words: '點一排，棋子就掉到最下面。先把四顆紅的連成一線就贏，直的橫的斜的都可以。', win: '四顆連成一線。', lose: '電腦先連成四顆了。' });
 }

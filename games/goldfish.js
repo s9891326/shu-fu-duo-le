@@ -4,9 +4,9 @@ import { clamp, ramp, TAU, W, H } from '../js/core/util.js';
 
 // want：撈幾條；pick：指定花色；leaves：會擋住視線的荷葉
 const LEVELS = [
-  { fish: 9, want: 3, leaves: 0 }, { fish: 9, want: 4, leaves: 0 }, { fish: 10, want: 5, leaves: 1 }, { fish: 10, want: 4, leaves: 1, pick: true },
-  { fish: 11, want: 5, leaves: 2, pick: true }, { fish: 11, want: 5, leaves: 2, pick: true }, { fish: 12, want: 6, leaves: 3, pick: true },
-  { fish: 12, want: 6, leaves: 3, pick: true }, { fish: 13, want: 7, leaves: 4, pick: true }, { fish: 14, want: 8, leaves: 4, pick: true },
+  { fish: 9, want: 5, leaves: 0 }, { fish: 10, want: 6, leaves: 1 }, { fish: 10, want: 5, leaves: 1, pick: true }, { fish: 11, want: 6, leaves: 2, pick: true },
+  { fish: 11, want: 6, leaves: 3, pick: true }, { fish: 12, want: 7, leaves: 2, pick: true }, { fish: 12, want: 7, leaves: 3, pick: true },
+  { fish: 13, want: 7, leaves: 4, pick: true }, { fish: 13, want: 8, leaves: 4, pick: true }, { fish: 14, want: 8, leaves: 5, pick: true },
 ];
 const BOX = [64, 58, 896, 566];
 

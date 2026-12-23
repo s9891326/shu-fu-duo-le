@@ -66,6 +66,6 @@ export function roundRect(g, x, y, w, h, r) {
   g.roundRect(x, y, w, h, r);
 }
 
-// 難度曲線：level 0～9 從 a 平滑變到 b
-export const ramp = (level, a, b) => lerp(a, b, clamp(level / 9));
+// 難度曲線：level 0～9 從 a 平滑變到 b。第一關就從兩成的地方起跳，免得前幾關太簡單
+export const ramp = (level, a, b) => lerp(a, b, clamp(0.2 + (level * 0.8) / 9));
 export const rampInt = (level, a, b) => Math.round(ramp(level, a, b));

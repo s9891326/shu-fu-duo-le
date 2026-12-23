@@ -7,7 +7,7 @@ const D = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
 export const needs = () => ({});
 
 export default function reversi(ctx) {
-  const N = ctx.level < 3 ? 6 : 8;
+  const N = ctx.level < 2 ? 6 : 8;
   const grid = new Grid(N, N, [170, 56, 620, 650], 100);
   const flips = (b, i, who) => {
     if (b[i]) return [];
@@ -76,5 +76,5 @@ export default function reversi(ctx) {
       plate(g, 816, 300, 130, 60, `白 ${sum(s.b, -1)}`);
     },
   };
-  return duel(ctx, R, { depth: rampInt(ctx.level, 1, 3), slip: [0.5, 0.35, 0.25, 0.35, 0.28, 0.22, 0.16, 0.12, 0.08, 0.04][ctx.level], strong: 5, words: '你是黑棋。下在能夾住白棋的位置，夾到的都會翻成黑色，最後比誰多。', win: '黑棋比較多。', lose: '白棋比較多。' });
+  return duel(ctx, R, { depth: rampInt(ctx.level, 1, 3), slip: [0.28, 0.2, 0.26, 0.22, 0.19, 0.16, 0.13, 0.1, 0.07, 0.04][ctx.level], strong: 5, words: '你是黑棋。下在能夾住白棋的位置，夾到的都會翻成黑色，最後比誰多。', win: '黑棋比較多。', lose: '白棋比較多。' });
 }

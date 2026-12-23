@@ -4,7 +4,7 @@ import { dots, Sling } from '../js/core/sling.js';
 import { clamp, ramp, W, H } from '../js/core/util.js';
 
 // [要進幾球, 有幾顆球]
-const LEVELS = [[3, 9], [4, 10], [5, 11], [5, 10], [5, 10], [6, 11], [6, 11], [7, 12], [7, 11], [8, 12]];
+const LEVELS = [[5, 10], [5, 10], [6, 12], [6, 11], [6, 11], [7, 12], [7, 12], [8, 13], [8, 12], [9, 13]];
 const G = 1100;
 const FLOOR = 640;
 const BR = 27;

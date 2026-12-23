@@ -4,7 +4,7 @@ import { Floats, hearts, plate } from '../js/core/hud.js';
 import { ramp, TAU, W, H } from '../js/core/util.js';
 
 // [橫的幾格, 直的幾格, 幾隻鬼]
-const LEVELS = [[5, 4, 1], [7, 4, 2], [7, 5, 2], [7, 5, 3], [9, 5, 3], [9, 5, 3], [9, 6, 4], [9, 6, 4], [9, 6, 4], [9, 6, 4]];
+const LEVELS = [[7, 4, 2], [7, 5, 2], [7, 5, 3], [9, 5, 3], [9, 5, 3], [9, 6, 3], [9, 6, 4], [9, 6, 4], [9, 6, 4], [9, 6, 4]];
 const COLORS = [['#1B2A5C', '#4A7FD6'], ['#3A1F4D', '#B06FD0'], ['#1C4038', '#4FB58C'], ['#4A2A1E', '#E58A4A']];
 export const needs = () => ({ assets: ['pac/open.svg', 'pac/shut.svg', 'pac/scared.svg', ...[1, 2, 3, 4].map((i) => `pac/ghost-${i}.svg`)] });
 

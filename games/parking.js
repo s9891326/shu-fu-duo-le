@@ -4,16 +4,16 @@ import { clamp, W, H } from '../js/core/util.js';
 // 6×6 停車場，R 是要開出去的紅車，其他字母各是一台車。題目由 tools/parking-gen.mjs 產生，
 // 數字是最少要挪幾次。
 export const LEVELS = [
-  ['.......AA.BBCRRD..C..DE....DE...FF..', 3],
-  ['CA....CABD..RRBD...E.D...E..F..EGGF.', 5],
-  ['..AA..B...C.B.RRC.D.EEC.D..GFFD..G..', 7],
-  ['..AAA....B..RRCBD...CBDE.FFGGE.HHH..', 9],
-  ['CAA.BBC..IDERR.IDEFFFGGK.HHHJK....J.', 11],
-  ['.DAAB..D.CB..RRCG..EEFG....F...HH...', 14],
-  ['A.D.BBA.D..CRRD.EC..GGEFHIJJJFHIKKLL', 17],
-  ['BBCDG...CDGEARRDGEA.IFFE..IHH.......', 20],
-  ['IAA.DDIEECK.RRBCK.GGBCHH..JJJF.....F', 24],
-  ['..BCC..ABDDE.ARRFE..GGFHIII.JHKK..J.', 28],
+['.AABBBCC.DEERRFDGH..F.GHI....HIJJJKK', 8],
+  ['.........BC.DRRBC.DEEEC.D.A.....AFFF', 10],
+  ['.AAAFG..CCFGRRBD....BD....EDHH..E...', 13],
+  ['.ABBC..A.FC.RREF...GEFHHIGEJJDIKKLLD', 16],
+  ['AGBBCHAG.ECHRRDE.HF.D...F.DIII..JJJ.', 19],
+  ['I.AACCI.DEE.RRDB..HHHBFG...BFG.JJKK.', 22],
+  ['.HAABB.HEE.DFHRRCDFII.CD...GJJ.KKGLL', 25],
+  ['..AA.DBCCCHDBRREHIFFGEHI..GEJJ..KKK.', 29],
+  ['..CBB.A.CEDDARREFG.HHJFGIIIJKG..LLK.', 33],
+  ['A.CCCEA.BDDERRB..E..H.GG..HFIIJJJF..', 38],
 ];
 const X0 = 180;
 const Y0 = 60;

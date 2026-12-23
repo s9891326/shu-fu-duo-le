@@ -30,11 +30,16 @@ export function read([song, times]) {
 
 export default function piano(ctx) {
   const r = ctx.rand;
-  const speed = ramp(ctx.level, 300, 480);
+  const { free } = ctx;
+  const speed = () => (free ? Math.min(820, 330 + got * 1.1) : ramp(ctx.level, 300, 480));
+  let got = 0;
   let lane = r.int(0, 3);
   let y = 0;
   // 半拍是一個方塊的高度，琴塊剛好接著掉
-  const list = read(SONGS[ctx.level]).map((q) => { lane = (lane + r.int(1, 3)) % 4; const o = { ...q, lane, y, hit: 0 }; y += Math.min(2, q.beat) * TH * 2; return o; });
+  const lay = (n) => read(SONGS[n]).map((q) => { lane = (lane + r.int(1, 3)) % 4; const o = { ...q, lane, y, hit: 0 }; y += Math.min(2, q.beat) * TH * 2; return o; });
+  const order = r.shuffle([...SONGS.keys()]);
+  let song = 0;
+  const list = lay(free ? order[0] : ctx.level);
   let at = 0;
   let run = -260;
   let lives = 5;
@@ -43,7 +48,7 @@ export default function piano(ctx) {
   let row = 0;
   let glow = [0, 0, 0, 0];
   const top = (q) => LINE - TH + run - q.y;
-  ctx.say('照順序點掉下來的琴塊，就會彈出一首歌。鍵盤用 D F J K。');
+  ctx.say('照順序點掉下來的琴塊，就會彈出一首歌。鍵盤用 D F J K。' + (free ? '一首接一首，愈彈愈快。' : ''));
   function press(k) {
     if (over) return;
     glow[k] = 1;
@@ -53,6 +58,8 @@ export default function piano(ctx) {
     q.hit = 0.001;
     at++;
     row++;
+    got++;
+    if (free) ctx.score(got);
     if (row === 60) ctx.event('concert');
     ctx.audio.tone({ f: q.f, t: Math.min(1.2, 0.35 + q.beat * 0.3), type: 'triangle', gain: 0.32 });
     ctx.audio.tone({ f: q.f / 2, t: 0.4, type: 'sine', gain: 0.16 });
@@ -63,7 +70,7 @@ export default function piano(ctx) {
   function miss(words) {
     lives--;
     ctx.audio.hurt();
-    if (!lives) { over = true; ctx.fail(`${words}，彈到第 ${at} 個音，一共 ${list.length} 個。`); }
+    if (!lives) { over = true; ctx.fail(free ? `${words}太多次，彈到第 ${song + 1} 首。` : `${words}，彈到第 ${at} 個音，一共 ${list.length} 個。`); }
   }
   return {
     timed: true,
@@ -77,7 +84,8 @@ export default function piano(ctx) {
       glow = glow.map((v) => Math.max(0, v - dt * 5));
       for (const q of list) if (q.hit) q.hit += dt;
       if (over) return;
-      run += speed * (1 + (at / list.length) * 0.12) * dt;
+      if (free && list.length - at < 12) { y += TH * 2; song++; list.push(...lay(order[song % order.length])); }
+      run += speed() * (1 + (free ? 0 : at / list.length) * 0.12) * dt;
       const q = list[at];
       if (q && top(q) > H) { q.lost = true; at++; row = 0; miss('漏掉了'); if (!over && at === list.length) { over = true; ctx.finish('整首彈完了。'); } }
     },
@@ -100,7 +108,7 @@ export default function piano(ctx) {
       g.strokeRect(X0, -10, LW * 4, H + 20);
       KEYS.forEach((q, k) => text(g, q[3], X0 + (k + 0.5) * LW, 696, { size: 24, fill: '#7A9096', line: null }));
       hearts(g, 40, 30, lives, 5, 34);
-      plate(g, 770, 8, 174, 42, `${at} / ${list.length} 音`, { size: 23 });
+      plate(g, 770, 8, 174, 42, free ? `${got} 音` : `${at} / ${list.length} 音`, { size: 23 });
       if (row > 9) text(g, `連續 ${row}`, 860, 90, { size: 30, fill: '#FFCF33' });
     },
   };

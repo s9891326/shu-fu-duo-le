@@ -3,7 +3,7 @@ import { duel } from '../js/core/duel.js';
 import { plate, text } from '../js/core/hud.js';
 import { ramp } from '../js/core/util.js';
 
-const LEVELS = [[3, 3], [3, 3], [4, 3], [4, 4], [4, 4], [5, 4], [5, 4], [5, 5], [6, 5], [6, 5]];
+const LEVELS = [[4, 4], [4, 4], [5, 4], [5, 4], [5, 5], [5, 5], [6, 5], [6, 5], [7, 5], [7, 6]];
 export const needs = () => ({});
 
 export default function dots(ctx) {
@@ -78,5 +78,5 @@ export default function dots(ctx) {
       plate(g, 826, 320, 120, 56, `電腦 ${own(s, -1)}`, { size: 23, fill: '#A9D8EC' });
     },
   };
-  return duel(ctx, R, { depth: ctx.level < 4 ? 1 : 2, slip: ramp(ctx.level, 0.35, 0.05), strong: 3, words: '輪流在兩點之間畫一條線。圍滿一格就是你的，還能再畫一條。', win: '你圍的格子比較多。', lose: '電腦圍的格子比較多。' });
+  return duel(ctx, R, { depth: ctx.level < 2 ? 1 : 2, slip: ramp(ctx.level, 0.24, 0.05), strong: 3, words: '輪流在兩點之間畫一條線。圍滿一格就是你的，還能再畫一條。', win: '你圍的格子比較多。', lose: '電腦圍的格子比較多。' });
 }

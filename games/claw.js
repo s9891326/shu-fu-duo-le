@@ -4,8 +4,8 @@ import { clamp, lerp, ramp, TAU, W, H } from '../js/core/util.js';
 
 // want：要夾幾隻；pick：指定哪幾種；slip：沒夾在正中間會滑掉
 const LEVELS = [
-  { pile: 7, want: 2 }, { pile: 8, want: 3 }, { pile: 9, want: 3 }, { pile: 10, want: 3, pick: true }, { pile: 11, want: 3, pick: true, slip: true },
-  { pile: 12, want: 4, pick: true, slip: true }, { pile: 13, want: 4, pick: true, slip: true }, { pile: 14, want: 5, pick: true, slip: true },
+  { pile: 8, want: 3 }, { pile: 9, want: 3, pick: true }, { pile: 10, want: 4 }, { pile: 11, want: 3, pick: true, slip: true }, { pile: 12, want: 4, pick: true, slip: true },
+  { pile: 13, want: 4, pick: true, slip: true }, { pile: 14, want: 5, pick: true, slip: true }, { pile: 15, want: 5, pick: true, slip: true },
   { pile: 16, want: 5, pick: true, slip: true }, { pile: 18, want: 6, pick: true, slip: true },
 ];
 const LEFT = 218;

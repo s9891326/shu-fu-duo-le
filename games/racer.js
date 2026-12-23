@@ -10,17 +10,21 @@ export const needs = () => ({ assets: ['bg', 'me', 'foe-1', 'foe-2', 'foe-3', 'f
 export default function racer(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
+  const { free } = ctx;
   const speed0 = ramp(lv, 420, 700);
-  const goal = ramp(lv, 14000, 34000);
-  const list = [];
+  const goal = free ? Infinity : ramp(lv, 14000, 34000);
+  const fast = (x) => (free ? Math.min(980, 480 + x / 130) : speed0); // 無限模式愈開愈快
+  let list = [];
   // 每一波至少留一條路，而且跟上一波的路隔得不會太遠
-  let free = r.int(0, 3);
-  for (let at = 1100; at < goal - 700; at += speed0 * r.range(ramp(lv, 1.1, 0.78), ramp(lv, 1.6, 1.05))) {
-    free = clamp(free + r.int(-1, 1), 0, 3);
-    const shut = r.shuffle([0, 1, 2, 3].filter((k) => k !== free)).slice(0, r() < ramp(lv, 0.15, 0.6) ? 3 : r.int(1, 2));
+  let way = r.int(0, 3);
+  let at = 1100;
+  const grow = (to) => { for (; at < to; at += fast(at) * r.range(ramp(lv, 1.1, 0.78), ramp(lv, 1.6, 1.05))) {
+    way = clamp(way + r.int(-1, 1), 0, 3);
+    const shut = r.shuffle([0, 1, 2, 3].filter((k) => k !== way)).slice(0, r() < ramp(lv, 0.15, 0.6) ? 3 : r.int(1, 2));
     for (const k of shut) { const oil = lv > 1 && r() < 0.2; list.push({ k, x: LANES[k], at: at + r.range(-50, 50), kind: oil ? 'oil' : `foe-${r.int(1, 4)}` }); }
-    if (r() < 0.6) list.push({ k: free, x: LANES[free], at, kind: 'coin' });
-  }
+    if (r() < 0.6) list.push({ k: way, x: LANES[way], at, kind: 'coin' });
+  } };
+  grow(free ? 5000 : goal - 700);
   const me = { x: 545, a: 0, safe: 0, slip: 0 };
   let run = 0;
   let lives = 3;
@@ -28,7 +32,7 @@ export default function racer(ctx) {
   let clock = 0;
   let over = false;
   const floats = new Floats();
-  const speed = () => speed0 * (1 + (run / goal) * 0.15) * (me.slip > 0 ? 0.7 : 1);
+  const speed = () => fast(run) * (1 + (run / goal) * 0.15) * (me.slip > 0 ? 0.7 : 1);
   ctx.say('車子會跟著你左右移動，閃過前面的車，撿金幣可以補命。');
   return {
     timed: true,
@@ -56,6 +60,7 @@ export default function racer(ctx) {
       if (over) return;
       run += speed() * dt;
       ctx.setProgress(run / goal);
+      if (free) { list = list.filter((q) => q.at > run - 300); grow(run + 5000); ctx.score(Math.floor(run / 50)); }
       me.safe = Math.max(0, me.safe - dt);
       me.slip = Math.max(0, me.slip - dt);
       const k = (c) => (ctx.keys.has(c) ? 1 : 0);
@@ -75,7 +80,7 @@ export default function racer(ctx) {
         me.safe = 1.8;
         ctx.audio.boom();
         ctx.fx.spray((q.x + me.x) / 2, Y - d / 2, 20, { color: ['#FFCF33', '#E8533F', '#fff'], speed: 300 });
-        if (!lives) { over = true; ctx.fail(`車子撞壞了，離終點還有 ${Math.round((goal - run) / 50)} 公尺。`); return; }
+        if (!lives) { over = true; ctx.fail(free ? `車子撞壞了，撿了 ${coins} 枚金幣。` : `車子撞壞了，離終點還有 ${Math.round((goal - run) / 50)} 公尺。`); return; }
       }
     },
     draw(g) {
@@ -94,11 +99,14 @@ export default function racer(ctx) {
       if (!blink(me.safe, clock) || over) pic(g, ctx.img('racer/me.svg'), me.x, Y, 80, { a: me.slip > 0 ? Math.sin(clock * 20) * 0.35 : me.a });
       hearts(g, 40, 30, lives, 3);
       plate(g, 16, 66, 124, 42, `${coins} 金幣`, { size: 23, fill: '#FFCF33' });
-      g.save();
-      g.translate(930, 690);
-      g.rotate(-Math.PI / 2);
-      bar(g, 0, -34, 640, 26, run / goal, '#6CBF4B');
-      g.restore();
+      if (free) plate(g, 770, 8, 174, 44, `${Math.floor(run / 50)} 公尺`, { size: 25 });
+      else {
+        g.save();
+        g.translate(930, 690);
+        g.rotate(-Math.PI / 2);
+        bar(g, 0, -34, 640, 26, run / goal, '#6CBF4B');
+        g.restore();
+      }
       floats.draw(g);
     },
   };

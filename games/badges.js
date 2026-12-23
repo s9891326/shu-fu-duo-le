@@ -6,6 +6,7 @@ import { CATEGORIES, GAMES, gamesIn, thumbOf } from './registry.js';
 const cleared = (s, id) => (s.passed[id] || []).length;
 const sum = (s) => GAMES.reduce((n, g) => n + cleared(s, g.id), 0);
 const ALL = GAMES.reduce((n, g) => n + g.levels.length, 0);
+const FREE = GAMES.filter((g) => g.free);
 const CAT_NAMES = { clean: '一塵不染', order: '通通對齊', peel: '撕得漂亮', cut: '刀起草落', think: '腦袋轉開了', fair: '夜市常客', make: '手作達人', arcade: '輸贏都過癮', board: '棋逢敵手', sport: '全能選手' };
 
 const milestone = (id, name, n, icon) => ({
@@ -19,6 +20,10 @@ const tried = (id, name, n, icon) => ({
 const mastered = (id, name, n, icon) => ({
   id, name, icon, group: '一步一步', how: n === 1 ? '把任何一款遊戲全部過關' : `把 ${n} 款遊戲全部過關`,
   progress: (s) => [Math.min(GAMES.filter((g) => cleared(s, g.id) >= g.levels.length).length, n), n],
+});
+const endless = (id, name, n, icon) => ({
+  id, name, icon, group: '一步一步', how: n === 1 ? '在任何一款的無限模式留下紀錄' : `${n} 款無限模式都留下紀錄`,
+  progress: (s) => [Math.min(FREE.filter((g) => s.record?.[g.id]).length, n), n],
 });
 const moment = (id, name, how, icon) => ({
   id, name, how, icon, group: '特別時刻', progress: (s) => [s.events.includes(id) ? 1 : 0, 1],
@@ -39,6 +44,9 @@ export const BADGES = [
   mastered('expert', '第一個拿手絕活', 1, 'ui/cat-sport.svg'),
   mastered('experts', '十項全能', 10, 'ui/cat-board.svg'),
   mastered('master', '沒在怕的', 30, 'ui/cat-arcade.svg'),
+  endless('no-end', '沒有終點線', 1, 'tools/hose.svg'),
+  endless('far', '看看能走多遠', 10, 'tools/pressure.svg'),
+  endless('farthest', '無限可能', FREE.length, 'ui/mascot-happy.svg'),
   {
     id: 'sampler', name: '每一款都摸過', how: '每款遊戲都至少過一關', icon: 'ui/favicon.svg', group: '一步一步',
     progress: (s) => [GAMES.filter((g) => cleared(s, g.id)).length, GAMES.length],

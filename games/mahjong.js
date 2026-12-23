@@ -4,9 +4,9 @@ import { clamp, makeCanvas, TAU, W, H } from '../js/core/util.js';
 
 // kinds：用幾種牌；pull：消掉之後剩下的牌往哪邊靠
 const LEVELS = [
-  { cols: 6, rows: 4, kinds: 6 }, { cols: 8, rows: 4, kinds: 8 }, { cols: 8, rows: 5, kinds: 10 }, { cols: 8, rows: 6, kinds: 13 },
-  { cols: 10, rows: 5, kinds: 14, pull: 'down' }, { cols: 10, rows: 6, kinds: 17 }, { cols: 10, rows: 6, kinds: 18, pull: 'left' },
-  { cols: 12, rows: 6, kinds: 22 }, { cols: 12, rows: 6, kinds: 24, pull: 'down' }, { cols: 12, rows: 7, kinds: 28, pull: 'left' },
+  { cols: 8, rows: 6, kinds: 13 }, { cols: 10, rows: 5, kinds: 14, pull: 'down' }, { cols: 10, rows: 6, kinds: 17 }, { cols: 10, rows: 6, kinds: 18, pull: 'left' },
+  { cols: 12, rows: 6, kinds: 22 }, { cols: 12, rows: 6, kinds: 24, pull: 'down' }, { cols: 12, rows: 6, kinds: 26, pull: 'left' },
+  { cols: 12, rows: 7, kinds: 27 }, { cols: 12, rows: 7, kinds: 28, pull: 'down' }, { cols: 12, rows: 7, kinds: 28, pull: 'left' },
 ];
 const DOTS = {
   1: [[0, 0]], 2: [[0, -1], [0, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],

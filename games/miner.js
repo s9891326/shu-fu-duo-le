@@ -23,7 +23,7 @@ const LEVELS = [
   { small: 5, mid: 3, huge: 2, pebble: 3, rock: 4, bag: 2, mole: 1, gem: 1 }, { small: 5, mid: 2, huge: 2, rock: 5, mole: 3, gem: 1 },
   { small: 4, mid: 3, huge: 2, pebble: 4, rock: 5, bag: 3, mole: 2, gem: 2 }, { small: 4, mid: 2, huge: 2, pebble: 4, rock: 6, bag: 2, mole: 3, gem: 3 },
 ];
-const GOAL = [500, 700, 1000, 1150, 1350, 1500, 1800, 2000, 2400, 2800];
+const GOAL = [700, 850, 1050, 1200, 1400, 1600, 1800, 2050, 2400, 2800];
 const BOOM = { x: 826, y: 92, w: 118, h: 44 };
 
 export const needs = () => ({ assets: ['bg', 'miner', 'claw', 'gold', 'rock', 'gem', 'bag', 'mole'].map((n) => `miner/${n}.svg`) });

@@ -1,7 +1,7 @@
 import { Scene } from '../js/core/scene.js';
 import { clamp, easeOut, TAU, W, H } from '../js/core/util.js';
 
-const SIZES = [[3, 3], [4, 3], [4, 4], [5, 4], [6, 4], [6, 5], [7, 5], [8, 6], [9, 6], [10, 7]];
+const SIZES = [[6, 5], [7, 5], [7, 6], [8, 6], [9, 6], [9, 7], [10, 7], [11, 7], [11, 8], [12, 8]];
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 位元 1、2、4、8：上右下左
 
 export const needs = () => ({

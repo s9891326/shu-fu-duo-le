@@ -54,6 +54,10 @@
 .levels.named { grid-template-columns: repeat(3, minmax(0, 160px)); }
 .levels button.done { background: #CDEBD9; }
 .levels button[aria-pressed='true'] { color: #fff; background: var(--ink); }
+.free { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; width: 100%; max-width: 574px; margin-top: 10px; font-size: 17px; text-align: left; background: var(--sponge); }
+.free strong { font-size: 20px; }
+.free:hover { background: #FFDD66; }
+.free[aria-pressed='true'] { color: #fff; background: var(--ink); }
 
 .more { max-width: 1132px; margin: 36px auto 48px; padding: 0 16px; }
 .more h2 { display: inline-block; margin-bottom: 14px; font-size: 26px; background: var(--tile); }

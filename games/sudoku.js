@@ -3,8 +3,8 @@ import { text } from '../js/core/hud.js';
 
 // n：幾乘幾；bw、bh：一宮多大；gap：挖幾格
 const LEVELS = [
-  { n: 4, bw: 2, bh: 2, gap: 7 }, { n: 4, bw: 2, bh: 2, gap: 10 }, { n: 6, bw: 3, bh: 2, gap: 16 }, { n: 6, bw: 3, bh: 2, gap: 22 },
-  { n: 9, bw: 3, bh: 3, gap: 26 }, { n: 9, bw: 3, bh: 3, gap: 32 }, { n: 9, bw: 3, bh: 3, gap: 38 }, { n: 9, bw: 3, bh: 3, gap: 43 }, { n: 9, bw: 3, bh: 3, gap: 48 }, { n: 9, bw: 3, bh: 3, gap: 53 },
+  { n: 6, bw: 3, bh: 2, gap: 22 }, { n: 9, bw: 3, bh: 3, gap: 32 }, { n: 9, bw: 3, bh: 3, gap: 36 }, { n: 9, bw: 3, bh: 3, gap: 40 },
+  { n: 9, bw: 3, bh: 3, gap: 43 }, { n: 9, bw: 3, bh: 3, gap: 46 }, { n: 9, bw: 3, bh: 3, gap: 48 }, { n: 9, bw: 3, bh: 3, gap: 50 }, { n: 9, bw: 3, bh: 3, gap: 52 }, { n: 9, bw: 3, bh: 3, gap: 54 },
 ];
 export const needs = () => ({});
 

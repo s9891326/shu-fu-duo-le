@@ -3,7 +3,7 @@ import { plate } from '../js/core/hud.js';
 import { TAU } from '../js/core/util.js';
 
 // [邊長, 幾種顏色]
-const LEVELS = [[5, 4], [5, 5], [6, 5], [6, 6], [7, 6], [7, 7], [8, 7], [8, 8], [9, 8], [9, 9]];
+const LEVELS = [[6, 5], [6, 6], [7, 6], [7, 7], [8, 7], [8, 8], [9, 8], [9, 9], [10, 9], [10, 10]];
 const PAINT = [...COLORS.slice(0, 9), '#fff'];
 export const needs = () => ({});
 

@@ -33,13 +33,17 @@ export const needs = () => ({ assets: ['bg', 'wide', 'multi', 'slow', 'fire', 'h
 export default function bricks(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const base = ramp(lv, 400, 560);
+  const { free } = ctx;
+  let wave = 0;
+  let broken = 0;
+  const base = () => (free ? Math.min(760, 420 + wave * 28) : ramp(lv, 400, 560));
   const wide = ramp(lv, 150, 118);
   const list = [];
-  LEVELS[lv].forEach((row, y) => [...row].forEach((ch, x) => {
+  const build = (n) => LEVELS[n].forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch !== '.') list.push({ x: X0 + x * BW, y: Y0 + y * (BH + 4), hp: ch === '#' ? 99 : Number(ch), max: ch === '#' ? 99 : Number(ch), color: COLORS[y % 6], hit: 0 });
   }));
-  const total = list.filter((b) => b.max < 99).length;
+  build(free ? 0 : lv);
+  let total = list.filter((b) => b.max < 99).length;
   const pad = { x: 480, w: wide, long: 0, kick: 0 };
   const balls = [];
   const gifts = [];
@@ -55,7 +59,7 @@ export default function bricks(ctx) {
   let dry = 0; // 多久沒打到磚塊
   const scene = new Scene(ctx, (g) => g.drawImage(ctx.img('bricks/bg.svg'), 0, 0, W, H));
   const tip = '移動板子接球，按一下發球。打到板子邊邊，球會斜得比較多。';
-  ctx.say(tip);
+  ctx.say(free ? `${tip}打光一面牆就換下一面。` : tip);
   const serve = () => balls.push({ x: pad.x, y: PY - 24, vx: 0, vy: 0, stuck: true, trail: [] });
   serve();
 
@@ -92,6 +96,19 @@ export default function bricks(ctx) {
     ctx.fx.spray(x, y, 9, { color: [b.color, '#fff'], speed: 220, kind: 'chip', r: 8 });
     if (combo > 0 && combo % 10 === 0) floats.add(`連打 ${combo} 塊`, clamp(x, 120, 840), y, '#FFCF33', 34);
     ctx.setProgress(1 - left() / total);
+    if (free) ctx.score(++broken);
+    if (!left() && free) {
+      wave++;
+      list.length = balls.length = gifts.length = 0;
+      build(wave % LEVELS.length);
+      total = left();
+      fire = 0;
+      life = Math.min(5, life + 1);
+      serve();
+      ctx.audio.step();
+      floats.add(`第 ${wave + 1} 面牆，多一條命`, 480, 420, '#FFCF33', 46);
+      return;
+    }
     if (!left()) { over = true; ctx.finish('磚塊全部打光了。'); return; }
     if (r() < 0.16 && gifts.length < 3) {
       const pool = ['wide', 'wide', 'multi', 'multi', 'slow', 'fire'];
@@ -158,7 +175,7 @@ export default function bricks(ctx) {
       for (const q of list) q.hit = Math.max(0, q.hit - dt * 5);
       if (over) return;
       dry += balls.some((b) => !b.stuck) ? dt : 0;
-      const v = base * (slow ? 0.65 : 1) * (1 + 0.25 * (1 - left() / total));
+      const v = base() * (slow ? 0.65 : 1) * (1 + 0.25 * (1 - left() / total));
       for (const b of balls) {
         if (b.stuck) { b.x = pad.x; b.y = PY - BALL - 2; continue; }
         b.trail.push([b.x, b.y]);
@@ -181,7 +198,7 @@ export default function bricks(ctx) {
         life--;
         combo = 0;
         ctx.audio.hurt();
-        if (life <= 0) { over = true; ctx.fail(`球掉光了，還剩 ${left()} 塊磚塊。`); return; }
+        if (life <= 0) { over = true; ctx.fail(free ? `球掉光了，打到第 ${wave + 1} 面牆。` : `球掉光了，還剩 ${left()} 塊磚塊。`); return; }
         gifts.length = 0;
         serve();
         ctx.say('漏接了，按一下再發一球。');
@@ -231,7 +248,7 @@ export default function bricks(ctx) {
         g.stroke();
       }
       hearts(g, 34, 28, life, Math.max(LIVES, life));
-      plate(g, 780, 6, 160, 44, `剩 ${left()} 塊`, { size: 25 });
+      plate(g, 780, 6, 160, 44, free ? `${broken} 塊` : `剩 ${left()} 塊`, { size: 25 });
       if (balls.some((b) => b.stuck) && !over) text(g, '按一下發球', 480, 520, { size: 38 });
       floats.draw(g);
     },

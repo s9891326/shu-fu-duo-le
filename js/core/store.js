@@ -1,5 +1,5 @@
 const KEY = 'shu-fu-duo-le.v1';
-const blank = { recent: [], mute: false, passed: {}, best: {}, events: [], badges: [], news: [] };
+const blank = { recent: [], mute: false, passed: {}, best: {}, record: {}, events: [], badges: [], news: [] };
 
 function read() {
   try {
@@ -29,6 +29,12 @@ export const store = {
     const key = `${id}:${level}`;
     if (score !== undefined && !(best[key] <= score)) write({ best: { ...best, [key]: score } });
     return read().best[key];
+  },
+  // 無限模式的最高紀錄：給分數就記下比較大的，回傳目前最高的
+  record(id, score) {
+    const { record } = read();
+    if (score > (record[id] || 0)) write({ record: { ...record, [id]: score } });
+    return Math.max(record[id] || 0, score || 0);
   },
   get state() { return read(); },
   get badges() { return read().badges; },

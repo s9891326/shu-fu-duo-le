@@ -4,10 +4,10 @@ import { clamp, lerp, ramp, TAU, W, H } from '../js/core/util.js';
 
 // rows：每排擺幾個；need：套中幾個；rings：幾個圈；sway：獎品台會左右移動
 const LEVELS = [
-  { rows: [3, 3], need: 3, rings: 12 }, { rows: [4, 3], need: 4, rings: 12 }, { rows: [4, 4], need: 4, rings: 11 },
-  { rows: [4, 4, 3], need: 5, rings: 12 }, { rows: [4, 4, 4], need: 5, rings: 11, sway: 40 }, { rows: [5, 4, 4], need: 6, rings: 12, sway: 60 },
-  { rows: [5, 5, 4], need: 6, rings: 11, sway: 60 }, { rows: [5, 5, 4], need: 7, rings: 12, sway: 80 }, { rows: [5, 5, 5], need: 7, rings: 11, sway: 95 },
-  { rows: [5, 5, 5], need: 8, rings: 12, sway: 110 },
+  { rows: [4, 4], need: 4, rings: 9 }, { rows: [4, 4], need: 5, rings: 10 }, { rows: [4, 4, 3], need: 5, rings: 10 },
+  { rows: [4, 4, 4], need: 6, rings: 11 }, { rows: [4, 4, 4], need: 6, rings: 11, sway: 50 }, { rows: [5, 4, 4], need: 7, rings: 12, sway: 65 },
+  { rows: [5, 5, 4], need: 7, rings: 12, sway: 80 }, { rows: [5, 5, 4], need: 8, rings: 13, sway: 90 }, { rows: [5, 5, 5], need: 8, rings: 12, sway: 100 },
+  { rows: [5, 5, 5], need: 9, rings: 13, sway: 110 },
 ];
 const NEAR = 540;
 const FAR = 270;

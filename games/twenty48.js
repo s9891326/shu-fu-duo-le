@@ -2,7 +2,7 @@ import { ARROWS, backdrop, codeOf, Grid, swiper, tile } from '../js/core/kit.js'
 import { plate, text } from '../js/core/hud.js';
 import { clamp, lerp } from '../js/core/util.js';
 
-const LEVELS = [[4, 64], [4, 128], [4, 256], [3, 64], [4, 512], [3, 128], [5, 1024], [4, 1024], [5, 2048], [4, 2048]];
+const LEVELS = [[4, 256], [3, 64], [4, 512], [3, 128], [5, 1024], [4, 1024], [5, 2048], [3, 256], [4, 2048], [5, 4096]];
 const FILL = ['#FFF3D1', '#FFE79A', '#FFCF33', '#FF9F4A', '#F27B4B', '#E8533F', '#F2789F', '#B497D6', '#7E6BC9', '#5CC3E8', '#2E8FD0', '#1F7A55'];
 export const needs = () => ({});
 
@@ -61,7 +61,8 @@ function think(b, n, depth) {
 
 export default function twenty48(ctx) {
   const r = ctx.rand;
-  const [n, goal] = LEVELS[ctx.level];
+  const { free } = ctx;
+  const [n, goal] = free ? [4, Infinity] : LEVELS[ctx.level];
   const grid = new Grid(n, n, [150, 80, 660, 620], 170);
   let b = Array(n * n).fill(0);
   let moves = [];
@@ -73,7 +74,7 @@ export default function twenty48(ctx) {
   const add = () => { const free = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0); born = r.pick(free); b[born] = r() < 0.9 ? 2 : 4; };
   add();
   add();
-  ctx.say(`滑動或按方向鍵，數字一樣的會合起來。合出 ${goal} 就過關。`);
+  ctx.say(free ? '滑動或按方向鍵。沒有目標，一直合到塞滿為止。' : `滑動或按方向鍵，數字一樣的會合起來。合出 ${goal} 就過關。`);
   function go(d) {
     if (over || t < 0.6) return;
     const q = push(b, n, d);
@@ -82,6 +83,7 @@ export default function twenty48(ctx) {
     b = q.b;
     moves = q.moves;
     score += q.gain;
+    if (free) ctx.score(score);
     t = 0;
     add();
     const top = Math.max(...b);
@@ -92,13 +94,13 @@ export default function twenty48(ctx) {
       const [x, y] = grid.mid(b.indexOf(top) % n, Math.floor(b.indexOf(top) / n));
       ctx.fx.sparkle(x, y, 12, 90);
       ctx.finish(`合出 ${top} 了，一共 ${score} 分。`);
-    } else if (!DIRS.some((k) => push(b, n, k))) { over = true; ctx.fail(`塞滿了，最大合到 ${top}，目標是 ${goal}。`); }
+    } else if (!DIRS.some((k) => push(b, n, k))) { over = true; ctx.fail(free ? `塞滿了，最大合到 ${top}。` : `塞滿了，最大合到 ${top}，目標是 ${goal}。`); }
   }
   const box = (g, v, x, y, k = 1) => {
     const s = (grid.s - 12) * k;
     const l = Math.log2(v);
     tile(g, x - s / 2, y - s / 2, s, s, FILL[clamp(l - 1, 0, 11)], { r: 14 });
-    text(g, String(v), x, y + 4, { size: s * (v > 999 ? 0.34 : v > 99 ? 0.42 : 0.52), fill: l < 4 ? '#12343B' : '#fff', line: l < 4 ? null : '#12343B' });
+    text(g, String(v), x, y + 4, { size: s * (v > 99999 ? 0.24 : v > 9999 ? 0.28 : v > 999 ? 0.34 : v > 99 ? 0.42 : 0.52), fill: l < 4 ? '#12343B' : '#fff', line: l < 4 ? null : '#12343B' });
   };
   return {
     css: 'grab',
@@ -110,7 +112,7 @@ export default function twenty48(ctx) {
     update(dt) { t = Math.min(1, t + dt * 9); },
     draw(g) {
       backdrop(g, '#2F8F83');
-      plate(g, 150, 16, 200, 50, `目標 ${goal}`, { fill: '#FFCF33' });
+      plate(g, 150, 16, 200, 50, free ? `最大 ${Math.max(...b)}` : `目標 ${goal}`, { fill: '#FFCF33' });
       plate(g, 610, 16, 200, 50, `${score} 分`);
       grid.frame(g, '#1D5F5B', 12);
       for (let i = 0; i < n * n; i++) { const [x, y] = grid.mid(i % n, Math.floor(i / n)); tile(g, x - grid.s / 2 + 6, y - grid.s / 2 + 6, grid.s - 12, grid.s - 12, '#3E857E', { r: 14, line: 0, shine: false }); }

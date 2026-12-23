@@ -15,6 +15,11 @@ export function gameTile(game) {
   const desc = document.createElement('span');
   desc.textContent = game.desc;
   a.append(img, name, desc);
+  if (game.free) {
+    const mark = document.createElement('i');
+    mark.textContent = '無限模式';
+    a.append(mark);
+  }
   li.append(a);
   return li;
 }

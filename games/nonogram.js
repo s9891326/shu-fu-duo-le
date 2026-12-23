@@ -1,7 +1,7 @@
 import { Button, backdrop, Grid, INK } from '../js/core/kit.js';
 import { text } from '../js/core/hud.js';
 
-const LEVELS = [5, 5, 6, 7, 8, 8, 9, 10, 11, 12];
+const LEVELS = [7, 8, 8, 9, 10, 10, 11, 12, 13, 14];
 const PAINT = ['#E8533F', '#2E6FB7', '#1F7A55', '#7E57C2', '#D9780B'];
 export const needs = () => ({});
 

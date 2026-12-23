@@ -4,7 +4,7 @@ import { Sling } from '../js/core/sling.js';
 import { clamp, TAU } from '../js/core/util.js';
 
 // [幾顆球, 失誤幾次就輸, 是不是排成三角形]
-const LEVELS = [[2, 6], [3, 6], [3, 5], [4, 5], [5, 5], [6, 6, 1], [6, 5], [7, 5], [8, 5], [10, 6, 1]];
+const LEVELS = [[4, 5], [5, 5], [5, 4], [6, 6, 1], [6, 5], [7, 5], [7, 4], [8, 5], [9, 5], [10, 6, 1]];
 const [L, R, T, B] = [100, 860, 118, 618];
 const BR = 16;
 const HOLES = [[L, T], [480, T - 6], [R, T], [L, B], [480, B + 6], [R, B]];

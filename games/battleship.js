@@ -3,7 +3,7 @@ import { plate, text } from '../js/core/hud.js';
 import { ramp, TAU } from '../js/core/util.js';
 
 // [邊長, 船]
-const LEVELS = [[6, [3, 2, 2]], [6, [3, 3, 2]], [7, [4, 3, 2]], [7, [4, 3, 2, 2]], [8, [4, 3, 3, 2]], [8, [4, 3, 3, 2]], [8, [5, 4, 3, 2]], [9, [5, 4, 3, 3, 2]], [9, [5, 4, 3, 3, 2]], [10, [5, 4, 3, 3, 2]]];
+const LEVELS = [[7, [4, 3, 2]], [7, [4, 3, 2, 2]], [8, [4, 3, 3, 2]], [8, [4, 3, 3, 2]], [8, [5, 4, 3, 2]], [9, [5, 4, 3, 2]], [9, [5, 4, 3, 3, 2]], [9, [5, 4, 3, 3, 2]], [10, [5, 4, 3, 3, 2]], [10, [5, 4, 3, 3, 2]]];
 export const needs = () => ({});
 
 function fleet(r, n, sizes) {
@@ -45,7 +45,7 @@ export function aim(r, n, shots, ships, wit) {
 export default function battleship(ctx) {
   const r = ctx.rand;
   const [n, sizes] = LEVELS[ctx.level];
-  const wit = ramp(ctx.level, 0.25, 0.86);
+  const wit = ramp(ctx.level, 0.4, 0.86);
   const foe = fleet(r, n, sizes);
   let mine = fleet(r, n, sizes);
   const seas = [{ grid: new Grid(n, n, [370, 90, 570, 600], 95), ships: foe, shots: Array(n * n).fill(0) }, { grid: new Grid(n, n, [24, 230, 316, 316], 60), ships: mine, shots: Array(n * n).fill(0) }];

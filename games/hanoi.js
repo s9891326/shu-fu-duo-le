@@ -2,7 +2,7 @@ import { backdrop, COLORS, tile } from '../js/core/kit.js';
 import { plate } from '../js/core/hud.js';
 
 // [幾個圓盤, 起點打亂]
-const LEVELS = [[3, 0], [4, 1], [4, 0], [5, 1], [5, 0], [6, 1], [6, 0], [7, 1], [7, 0], [8, 1]];
+const LEVELS = [[4, 1], [4, 0], [5, 1], [5, 0], [6, 1], [6, 0], [7, 1], [7, 0], [8, 1], [8, 0]];
 const X = [190, 480, 770];
 const FLOOR = 610;
 export const needs = () => ({});

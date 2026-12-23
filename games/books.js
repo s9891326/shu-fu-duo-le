@@ -2,16 +2,16 @@ import { lerp, W, H } from '../js/core/util.js';
 
 // shelves：每層放什麼；mix：不同層的書混在一起，要先分顏色再排深淺
 const LEVELS = [
-  { shelves: ['height'], n: 6 },
-  { shelves: ['height'], n: 8 },
-  { shelves: ['shade'], n: 8 },
   { shelves: ['height'], n: 11 },
   { shelves: ['shade'], n: 11 },
-  { shelves: ['height', 'shade'], n: 10 },
-  { shelves: ['shade', 'shade'], n: 6, mix: true },
+  { shelves: ['height', 'height'], n: 10 },
+  { shelves: ['height', 'shade'], n: 11 },
+  { shelves: ['shade', 'shade'], n: 11 },
   { shelves: ['shade', 'shade'], n: 8, mix: true },
+  { shelves: ['height', 'shade', 'shade'], n: 11 },
   { shelves: ['shade', 'shade', 'shade'], n: 6, mix: true },
   { shelves: ['shade', 'shade', 'shade'], n: 8, mix: true },
+  { shelves: ['shade', 'shade', 'shade'], n: 9, mix: true },
 ];
 const FLOORS = { 1: [610], 2: [342, 640], 3: [238, 446, 654] };
 const TALL = { 1: 450, 2: 250, 3: 160 };
@@ -75,7 +75,7 @@ export default function books(ctx) {
   let grab = 0;
   let hint = 0;
   if (mix) ctx.say('每層放同一種顏色，由淺到深排好。書可以拖到別層。');
-  else if (shelves.length > 1) ctx.say('上層照高矮，下層照深淺，兩層都排好。');
+  else if (shelves.length > 1) ctx.say(`從上到下，${shelves.map((k) => (k === 'height' ? '照高矮' : '照深淺')).join('、')}，每一層都排好。`);
   else ctx.say(`拖著書左右移動，${shelves[0] === 'height' ? '由矮到高' : '由淺到深'}排好。反過來排也可以。`);
   ctx.setProgress(total());
 

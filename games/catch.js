@@ -9,9 +9,10 @@ export const needs = () => ({ assets: ['bg', 'hen', 'basket', 'egg', 'gold', 'po
 export default function catchEggs(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const goal = rampInt(lv, 15, 50);
-  const speed = ramp(lv, 210, 400);
-  const pace = ramp(lv, 1.05, 0.56);
+  const { free } = ctx;
+  const goal = free ? Infinity : rampInt(lv, 15, 50);
+  const hard = () => (free ? Math.min(9, got / 12) : lv); // 無限模式愈接愈快
+  const more = () => (free ? 1 + Math.min(0.45, Math.max(0, got - 108) / 400) : 1);
   const me = { x: 480, bump: 0 };
   let list = [];
   let splats = [];
@@ -24,8 +25,8 @@ export default function catchEggs(ctx) {
   let over = false;
   const floats = new Floats();
   const squat = HENS.map(() => 0);
-  ctx.say('左右移動籃子接蛋，金蛋算三顆。掉下來的便便千萬別接。');
-  const lose = (words, x) => { lives--; row = 0; ctx.audio.hurt(); floats.add(words, x, Y - 60, '#fff'); if (lives <= 0) { over = true; ctx.fail(`接到 ${got} 顆，還差 ${goal - got} 顆。`); } };
+  ctx.say('左右移動籃子接蛋，金蛋算三顆。掉下來的便便千萬別接。' + (free ? '一直接到掉五次為止。' : ''));
+  const lose = (words, x) => { lives--; row = 0; ctx.audio.hurt(); floats.add(words, x, Y - 60, '#fff'); if (lives <= 0) { over = true; ctx.fail(free ? '籃子接不住了。' : `接到 ${got} 顆，還差 ${goal - got} 顆。`); } };
   return {
     timed: true,
     css: 'none',
@@ -52,12 +53,12 @@ export default function catchEggs(ctx) {
       me.x = clamp(me.x, 80, W - 80);
       wait -= dt;
       if (wait <= 0) {
-        wait = pace * r.range(0.8, 1.25);
+        wait = (ramp(hard(), 1.05, 0.56) / more()) * r.range(0.8, 1.25);
         from = clamp(from + r.pick([-2, -1, 1, 2]), 0, 4);
         const k2 = r();
-        const kind = k2 < ramp(lv, 0.05, 0.22) ? 'poop' : k2 > 0.93 ? 'gold' : 'egg';
+        const kind = k2 < ramp(hard(), 0.05, 0.22) ? 'poop' : k2 > 0.93 ? 'gold' : 'egg';
         squat[from] = 1;
-        list.push({ kind, x: HENS[from] + r.range(-14, 14), y: 150, v: speed * (kind === 'gold' ? 1.25 : r.range(0.92, 1.08)), a: r() * 7 });
+        list.push({ kind, x: HENS[from] + r.range(-14, 14), y: 150, v: ramp(hard(), 210, 400) * more() * (kind === 'gold' ? 1.25 : r.range(0.92, 1.08)), a: r() * 7 });
         ctx.audio.pluck();
       }
       list = list.filter((q) => {
@@ -74,6 +75,7 @@ export default function catchEggs(ctx) {
           if (n > 1) ctx.fx.sparkle(q.x, Y - 20, 6, 40);
           if (row === 30) ctx.event('basket');
           ctx.setProgress(got / goal);
+          if (free) ctx.score(got);
           if (got >= goal) { over = true; ctx.finish(`接到 ${got} 顆蛋。`); }
           return false;
         }
@@ -99,7 +101,7 @@ export default function catchEggs(ctx) {
       for (const q of list) pic(g, ctx.img(`catch/${q.kind}.svg`), q.x, q.y, q.kind === 'poop' ? 48 : 42, { a: Math.sin(q.a) * 0.25 });
       pic(g, ctx.img('catch/basket.svg'), me.x, Y + 14 + me.bump * 6, 150);
       hearts(g, 40, 30, lives, 5);
-      plate(g, 800, 8, 144, 42, `${Math.min(got, goal)} / ${goal}`, { size: 25, fill: '#FFCF33' });
+      plate(g, 800, 8, 144, 42, free ? `${got} 顆` : `${Math.min(got, goal)} / ${goal}`, { size: 25, fill: '#FFCF33' });
       floats.draw(g);
     },
   };

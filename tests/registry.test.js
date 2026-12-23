@@ -16,10 +16,11 @@ for (const g of GAMES) {
   assert.ok(has(`assets/${thumbOf(g)}`), `${g.id} 缺少縮圖`);
   const { needs, default: create } = await import(`../games/${g.id}.js`);
   assert.equal(typeof create, 'function');
-  g.levels.forEach((_, lv) => {
-    const { assets = [], tools = [] } = needs(lv);
+  if (g.free) assert.ok(g.free.unit && g.free.tip, `${g.id} 的無限模式要有 unit 和 tip`);
+  [...g.levels.keys(), ...(g.free ? ['free'] : [])].forEach((lv) => {
+    const { assets = [], tools = [] } = lv === 'free' ? needs(g.free.from ?? 3, true) : needs(lv);
     for (const f of [...assets, ...tools.map((t) => `tools/${t}.svg`)]) {
-      assert.ok(has(`assets/${f}`), `${g.id} 第 ${lv + 1} 關缺少 ${f}`);
+      assert.ok(has(`assets/${f}`), `${g.id} 第 ${lv === 'free' ? '無限' : lv + 1} 關缺少 ${f}`);
     }
   });
 }
@@ -40,12 +41,13 @@ assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length, '成就 id �
 assert.equal(new Set(BADGES.map((b) => b.name)).size, BADGES.length, '成就名稱不可重複');
 const won = (state) => BADGES.filter((b) => { const [have, need] = b.progress(state); return have >= need; }).map((b) => b.id);
 for (const b of BADGES) assert.ok(b.name && b.how && has(`assets/${b.icon}`), `成就 ${b.id} 資料不完整`);
+const record = Object.fromEntries(GAMES.map((g) => [g.id, 1]));
 const none = { passed: {}, events: [] };
 const ten = Array.from({ length: 10 }, (_, i) => i);
 assert.deepEqual(won(none), []);
 assert.deepEqual(won({ passed: { teeth: [0] }, events: [] }), ['first']);
 assert.deepEqual(won({ passed: { soap: ten }, events: ['slip'] }), ['first', 'ten', 'expert', 'master-soap', 'slip']);
-assert.equal(won({ passed: Object.fromEntries(GAMES.map((g) => [g.id, ten])), events: BADGES.map((b) => b.id) }).length, BADGES.length, '全破之後要拿得到每一枚');
+assert.equal(won({ passed: Object.fromEntries(GAMES.map((g) => [g.id, ten])), events: BADGES.map((b) => b.id), record }).length, BADGES.length, '全破之後要拿得到每一枚');
 // 每個「特別時刻」都真的有程式會觸發
 const code = [...readdirSync(new URL('games', root)).filter((f) => f !== 'badges.js').map((f) => `games/${f}`), 'js/play.js', 'js/lobby.js'].map((f) => readFileSync(new URL(f, root), 'utf8')).join('');
 for (const b of BADGES.filter((x) => x.group === '特別時刻')) assert.match(code, new RegExp(`(event|happen)\\('${b.id}'\\)`), `沒有地方觸發 ${b.id}`);

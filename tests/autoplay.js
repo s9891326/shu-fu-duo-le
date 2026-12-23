@@ -45,7 +45,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function play({ until = 101, step = 99, limit = 900 } = {}) {
   const query = new URLSearchParams(location.search);
   const id = query.get('g');
-  const level = Number(query.get('lv')) - 1;
+  const free = query.get('lv') === 'free'; // 無限模式：玩到輸或時間到為止，有拿到成績就算過
+  const level = free ? 4 : Number(query.get('lv')) - 1;
   const t0 = performance.now();
   const seconds = () => (performance.now() - t0) / 1000;
   const over = () => !document.getElementById('finish').hidden;
@@ -372,8 +373,15 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
       for (const t of pair) { await tap(t.x, t.y); await sleep(120); }
     }
   } else if (id === 'spot') {
-    const { diffs, LEFT, TOP } = state();
-    for (const d of diffs) { if (stop()) break; await tap(LEFT[1] + d.x, TOP + d.y); await sleep(1500); }
+    while (!stop() && !state().over) {
+      const { diffs, look, LEFT, TOP, VW, VH, Z } = state();
+      const d = diffs.find((q) => !q.found);
+      if (!d) { await tick(); continue; }
+      look(d.x - VW / 2, d.y - VH / 2);
+      const { cam } = state();
+      await tap(LEFT[1] + (d.x - cam.x) * Z, TOP + (d.y - cam.y) * Z);
+      await sleep(1500);
+    }
   } else if (id === 'eggs') {
     const { cells } = state();
     await tap(cells[cells.length >> 1].x, cells[cells.length >> 1].y);
@@ -509,5 +517,6 @@ export async function play({ until = 101, step = 99, limit = 900 } = {}) {
     }
   }
   for (let i = 0; i < 40 && !stop(); i++) await sleep(100);
-  return { id, level: level + 1, passed: over() && !lost(), say: document.getElementById('say').textContent, progress: pct(), step: stepIndex(), seconds: Math.round(seconds()) };
+  const best = free ? document.getElementById('free').lastElementChild.textContent : '';
+  return { id, level: free ? 'free' : level + 1, passed: free ? best.startsWith('最高') : over() && !lost(), best, say: document.getElementById('say').textContent, progress: pct(), step: stepIndex(), seconds: Math.round(seconds()) };
 }

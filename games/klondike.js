@@ -1,7 +1,7 @@
 import { deck, hidden, rank, red, solo, suit } from '../js/core/cards.js';
 
 // [用到幾點, 一次翻幾張]
-const LEVELS = [[6, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1], [10, 3], [12, 3], [13, 3]];
+const LEVELS = [[9, 1], [10, 1], [11, 1], [12, 1], [13, 1], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3]];
 export const needs = () => ({});
 // 0 牌堆、1 翻開的、2～5 收牌區、6～12 牌列
 export default function klondike(ctx) {

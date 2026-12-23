@@ -2,7 +2,7 @@ import { backdrop, Grid, pic, tile } from '../js/core/kit.js';
 import { plate, text } from '../js/core/hud.js';
 
 // [欄, 列, 可以翻錯幾次（0 是不限）]
-const LEVELS = [[4, 3, 0], [4, 4, 0], [5, 4, 0], [6, 4, 0], [6, 4, 18], [6, 5, 0], [6, 5, 26], [8, 5, 0], [8, 5, 40], [8, 5, 30]];
+const LEVELS = [[5, 4, 24], [6, 4, 28], [6, 4, 20], [6, 5, 32], [6, 5, 26], [6, 5, 20], [8, 5, 44], [8, 5, 38], [8, 5, 32], [8, 5, 26]];
 const FACES = [...Array.from({ length: 10 }, (_, i) => `merge/m-${i + 1}.svg`), ...Array.from({ length: 10 }, (_, i) => `claw/doll-${i + 1}.svg`)];
 export const needs = () => ({ assets: FACES });
 

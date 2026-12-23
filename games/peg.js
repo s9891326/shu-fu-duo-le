@@ -2,7 +2,7 @@ import { backdrop, COLORS, disc, Grid } from '../js/core/kit.js';
 import { plate } from '../js/core/hud.js';
 import { TAU } from '../js/core/util.js';
 
-const LEVELS = [4, 6, 8, 10, 12, 14, 16, 18, 20, 23];
+const LEVELS = [8, 10, 11, 12, 14, 16, 17, 18, 20, 23];
 const N = 7;
 const inside = (x, y) => x >= 0 && y >= 0 && x < N && y < N && ((x > 1 && x < 5) || (y > 1 && y < 5));
 const JUMPS = [];

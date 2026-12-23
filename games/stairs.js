@@ -4,10 +4,10 @@ import { clamp, ramp, rampInt, W, H } from '../js/core/util.js';
 
 // goal：要下幾層；kinds：除了普通地板還會出現什麼
 const LEVELS = [
-  { goal: 15, kinds: [] }, { goal: 20, kinds: ['belt'] }, { goal: 25, kinds: ['belt', 'spring'] },
-  { goal: 30, kinds: ['spike'] }, { goal: 34, kinds: ['spike', 'crumble'] }, { goal: 38, kinds: ['spike', 'belt', 'spring'] },
-  { goal: 42, kinds: ['spike', 'crumble', 'belt'] }, { goal: 46, kinds: ['spike', 'crumble', 'spring', 'belt'] },
-  { goal: 52, kinds: ['spike', 'spike', 'crumble', 'belt', 'spring'] }, { goal: 60, kinds: ['spike', 'spike', 'crumble', 'crumble', 'belt', 'spring'] },
+  { goal: 25, kinds: ['belt'] }, { goal: 28, kinds: ['belt', 'spring'] }, { goal: 32, kinds: ['spike'] },
+  { goal: 36, kinds: ['spike', 'crumble'] }, { goal: 40, kinds: ['spike', 'belt', 'spring'] },
+  { goal: 44, kinds: ['spike', 'crumble', 'belt'] }, { goal: 48, kinds: ['spike', 'crumble', 'spring', 'belt'] },
+  { goal: 52, kinds: ['spike', 'spike', 'crumble', 'belt', 'spring'] }, { goal: 56, kinds: ['spike', 'spike', 'crumble', 'belt', 'spring'] }, { goal: 60, kinds: ['spike', 'spike', 'crumble', 'crumble', 'belt', 'spring'] },
 ];
 const L = 180;
 const R = 780;
@@ -22,10 +22,11 @@ export const needs = () => ({ assets: ['stairs/bg.svg', 'onestroke/chick.svg'] }
 export default function stairs(ctx) {
   const r = ctx.rand;
   const lv = ctx.level;
-  const { goal, kinds } = LEVELS[lv];
-  const speed = ramp(lv, 82, 150);
-  const wide = ramp(lv, 180, 128);
-  const odd = kinds.length ? ramp(lv, 0.3, 0.55) : 0;
+  const { free } = ctx;
+  const { goal, kinds } = free ? { goal: Infinity, kinds: ['spike', 'crumble', 'belt', 'spring'] } : LEVELS[lv];
+  // 無限模式愈深愈難
+  const hard = () => (free ? Math.min(9, deep / 9) : lv);
+  const speed = () => ramp(hard(), 82, 150) + (free ? Math.min(90, Math.max(0, deep - 80) * 0.6) : 0);
   const plats = [{ i: 0, x: 380, w: 200, y: 300, kind: 'floor', t: 0 }];
   const chick = { x: 480, y: 300, vy: 0, on: plats[0], face: 1, hurt: 0, squash: 0, pass: null };
   const floats = new Floats();
@@ -36,14 +37,15 @@ export default function stairs(ctx) {
   let mouse = true;
   let over = false;
   const scene = new Scene(ctx, (g) => g.drawImage(ctx.img('stairs/bg.svg'), 0, 0, W, H));
-  ctx.say(`一層一層往下跳 ${goal} 層。小雞會跟著游標走，也可以用左右鍵。`);
+  ctx.say(`一層一層往下跳${free ? '，看能到地下幾層' : ` ${goal} 層`}。小雞會跟著游標走，也可以用左右鍵。`);
 
   function grow() {
     while (plats.at(-1).y - cam < H + 200 && plats.at(-1).i < goal) {
       const p = plats.at(-1);
       const i = p.i + 1;
       if (i === goal) { plats.push({ i, x: L, w: R - L, y: p.y + GAP + 20, kind: 'goal', t: 0 }); return; }
-      const w = wide * r.range(0.85, 1.15);
+      const w = ramp(hard(), 180, 128) * r.range(0.85, 1.15);
+      const odd = kinds.length ? ramp(hard(), 0.3, 0.55) : 0;
       // 和上一層錯開，但不會遠到走不過去
       const mid = p.x + p.w / 2;
       let x = mid + (r() < 0.5 ? -1 : 1) * r.range(90, 250) - w / 2;
@@ -68,7 +70,7 @@ export default function stairs(ctx) {
     over = true;
     chick.on = null;
     chick.vy = -520;
-    ctx.fail(`${words}，下到第 ${deep} 層。`);
+    ctx.fail(free ? `${words}。` : `${words}，下到第 ${deep} 層。`);
   }
   function land(p) {
     chick.on = p;
@@ -80,6 +82,7 @@ export default function stairs(ctx) {
       if (Math.floor(p.i / 10) > Math.floor(deep / 10) && life < LIVES) { life++; floats.add('補一顆心', chick.x, chick.y - cam - 80, '#F2789F'); }
       deep = p.i;
       ctx.setProgress(deep / goal);
+      if (free) ctx.score(deep);
     }
     if (p.kind === 'goal') {
       over = true;
@@ -105,7 +108,7 @@ export default function stairs(ctx) {
       chick.squash = Math.max(0, chick.squash - dt * 5);
       for (const q of plats) if (q.kind === 'spring') q.t = Math.max(0, q.t - dt * 4);
       if (over) { if (life <= 0 || chick.y - cam > H) { chick.vy += G * dt; chick.y += chick.vy * dt; } return; }
-      cam += speed * dt;
+      cam += speed() * dt;
       grow();
       let go = 0;
       if (mouse) {
@@ -176,7 +179,7 @@ export default function stairs(ctx) {
       g.restore();
       bird(g);
       hearts(g, 26, 34, life, LIVES, 30);
-      plate(g, 800, 14, 144, 44, `${deep} / ${goal} 層`, { size: 24 });
+      plate(g, 800, 14, 144, 44, free ? `${deep} 層` : `${deep} / ${goal} 層`, { size: 24 });
       floats.draw(g);
     },
   };

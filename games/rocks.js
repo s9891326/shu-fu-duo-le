@@ -1,6 +1,6 @@
 import { pic } from '../js/core/kit.js';
 import { blink, turn } from '../js/core/arcade.js';
-import { hearts, plate } from '../js/core/hud.js';
+import { Floats, hearts, plate } from '../js/core/hud.js';
 import { ramp, rampInt, TAU, W, H } from '../js/core/util.js';
 
 export const needs = () => ({ assets: ['rocks/bg.svg', 'rocks/ship.svg', 'rocks/rock-1.svg', 'rocks/rock-2.svg', 'rocks/rock-3.svg'] });
@@ -8,10 +8,14 @@ const SIZE = [0, 20, 34, 54];
 
 export default function rocks(ctx) {
   const r = ctx.rand;
-  const many = rampInt(ctx.level, 3, 9);
-  const fast = ramp(ctx.level, 55, 110);
-  const make = (x, y, size) => { const a = r() * TAU; const v = fast * r.range(0.7, 1.2) * [0, 1.7, 1.3, 1][size]; return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size, r: SIZE[size], a: r() * TAU, spin: r.range(-1, 1), kind: r.int(1, 3) }; };
-  let list = Array.from({ length: many }, () => { const a = r() * TAU; return make(480 + Math.cos(a) * 420, 360 + Math.sin(a) * 300, 3); });
+  const { free } = ctx;
+  let wave = 1;
+  const many = free ? 3 : rampInt(ctx.level, 3, 9);
+  const fast = () => (free ? Math.min(150, 55 + wave * 7) : ramp(ctx.level, 55, 110));
+  const make = (x, y, size) => { const a = r() * TAU; const v = fast() * r.range(0.7, 1.2) * [0, 1.7, 1.3, 1][size]; return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size, r: SIZE[size], a: r() * TAU, spin: r.range(-1, 1), kind: r.int(1, 3) }; };
+  const send = (n) => Array.from({ length: n }, () => { const a = r() * TAU; return make(480 + Math.cos(a) * 420, 360 + Math.sin(a) * 300, 3); });
+  let list = send(many);
+  const floats = new Floats();
   const all = many * 7;
   let broken = 0;
   const me = { x: 480, y: 360, vx: 0, vy: 0, a: -Math.PI / 2, safe: 2 };
@@ -22,7 +26,7 @@ export default function rocks(ctx) {
   let over = false;
   let mouse = true;
   const wrap = (q, m = 0) => { q.x = ((q.x + m + W + m * 2) % (W + m * 2)) - m; q.y = ((q.y + m + H + m * 2) % (H + m * 2)) - m; };
-  ctx.say('飛船會對著你指的方向開火，按住就往前飛。把隕石全部打碎。');
+  ctx.say('飛船會對著你指的方向開火，按住就往前飛。把隕石全部打碎。' + (free ? '碎完一波還有下一波。' : ''));
   return {
     timed: true,
     css: 'crosshair',
@@ -38,6 +42,7 @@ export default function rocks(ctx) {
     },
     update(dt, p) {
       clock += dt;
+      floats.update(dt);
       if (over) return;
       const k = (c) => ctx.keys.has(c);
       if (k('ArrowLeft') || k('ArrowRight') || k('ArrowUp')) mouse = false;
@@ -68,15 +73,25 @@ export default function rocks(ctx) {
         ctx.fx.spray(q.x, q.y, 6 + q.size * 4, { color: ['#A98B78', '#D8C2B0', '#fff'], speed: 200, kind: 'chip', r: 6, g: 0 });
         if (q.size > 1) born.push(make(q.x, q.y, q.size - 1), make(q.x, q.y, q.size - 1));
         ctx.setProgress(broken / all);
+        if (free) ctx.score(broken);
         return false;
       });
       list = list.filter((q) => !q.dead).concat(born);
+      if (!list.length && free) {
+        wave++;
+        list = send(Math.min(12, 2 + wave));
+        me.safe = Math.max(me.safe, 2);
+        if (wave % 2 && lives < 3) lives++;
+        ctx.audio.step();
+        floats.add(`第 ${wave} 波`, 480, 260, '#FFCF33', 60);
+        return;
+      }
       if (!list.length) { over = true; ctx.finish('隕石全部打碎了。'); return; }
       if (me.safe || !list.some((q) => Math.hypot(q.x - me.x, q.y - me.y) < q.r + 16)) return;
       lives--;
       ctx.audio.boom();
       ctx.fx.spray(me.x, me.y, 24, { color: ['#FFCF33', '#E8533F', '#fff'], speed: 320, g: 0 });
-      if (!lives) { over = true; ctx.fail(`飛船撞壞了，還剩 ${list.length} 顆。`); return; }
+      if (!lives) { over = true; ctx.fail(free ? `飛船撞壞了，撐到第 ${wave} 波。` : `飛船撞壞了，還剩 ${list.length} 顆。`); return; }
       Object.assign(me, { x: 480, y: 360, vx: 0, vy: 0, safe: 2.5 });
     },
     draw(g) {
@@ -86,7 +101,8 @@ export default function rocks(ctx) {
       for (const s of shots) { g.beginPath(); g.arc(s.x, s.y, 5, 0, TAU); g.fill(); }
       if (lives && !blink(me.safe, clock)) pic(g, ctx.img('rocks/ship.svg'), me.x, me.y, 62, { a: me.a + Math.PI / 2 });
       hearts(g, 40, 30, lives, 3);
-      plate(g, 800, 8, 144, 42, `剩 ${list.length} 顆`, { size: 23 });
+      plate(g, 800, 8, 144, 42, free ? `${broken} 顆` : `剩 ${list.length} 顆`, { size: 23 });
+      floats.draw(g);
     },
   };
 }

@@ -2,7 +2,7 @@ import { Button, backdrop, INK, tile } from '../js/core/kit.js';
 import { text } from '../js/core/hud.js';
 
 // [幾位數, 可以猜幾次]
-const LEVELS = [[3, 12], [3, 10], [3, 8], [4, 14], [4, 12], [4, 11], [4, 10], [4, 9], [5, 12], [5, 10]];
+const LEVELS = [[3, 8], [3, 7], [4, 12], [4, 11], [4, 10], [4, 9], [4, 8], [5, 12], [5, 11], [5, 10]];
 export const needs = () => ({});
 
 export const judge = (a, b) => { let hit = 0; let near = 0; [...a].forEach((c, i) => { if (b[i] === c) hit++; else if (b.includes(c)) near++; }); return [hit, near]; };
