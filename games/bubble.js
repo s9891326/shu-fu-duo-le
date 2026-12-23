@@ -1,3 +1,4 @@
+import { Scene } from '../js/core/scene.js';
 import { ramp, TAU, W, H } from '../js/core/util.js';
 
 // tough：厚皮泡泡的比例（要按 hits 下）；colors > 1 時要照順序按顏色，按錯只會彈回來
@@ -51,6 +52,7 @@ export default function bubble(ctx) {
   let left = total;
   let hint = 0;
   let streak = 0; // 這次按住不放按破幾顆
+  const scene = new Scene(ctx, paint);
   announce();
 
   function announce() {
@@ -97,6 +99,7 @@ export default function bubble(ctx) {
     if (!list.some((q) => !q.popped && q.phase === phase)) {
       while (!list.some((q) => !q.popped && q.phase === phase)) phase++;
       ctx.audio.step();
+      scene.markAll(); // 每種顏色的明暗都換了
       announce();
     }
   }
@@ -109,25 +112,45 @@ export default function bubble(ctx) {
       if (!p.down) streak = 0;
       if (!p.down) for (const b of list) b.inside = false;
       for (const b of list) {
+        if (!b.t && !b.bump) continue;
+        scene.mark(b.x - R - 6, b.y - R - 6, b.x + R + 8, b.y + R + 10);
         b.t = Math.max(0, b.t - dt * 6);
         b.bump = Math.max(0, b.bump - dt * 6);
       }
     },
     draw(g) {
-      g.fillStyle = back;
-      g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.3)';
-      g.fillRect(20, 14, W - 40, H - 28);
+      scene.draw(g);
+      if (hint <= 0) return;
+      g.save();
+      g.globalAlpha = Math.abs(Math.sin(hint * 5));
+      g.strokeStyle = '#E8533F';
+      g.lineWidth = 6;
       for (const b of list) {
-        g.save();
-        g.translate(b.x, b.y);
-        g.lineWidth = Math.max(2, R * 0.09);
-        if (b.popped) flat(g, b);
-        else full(g, b);
-        g.restore();
+        if (b.popped || b.phase !== phase) continue;
+        g.beginPath();
+        g.arc(b.x, b.y, R, 0, TAU);
+        g.stroke();
       }
+      g.restore();
     },
   };
+
+  function paint(g, [x0, y0, x1, y1]) {
+    g.fillStyle = back;
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.3)';
+    g.fillRect(20, 14, W - 40, H - 28);
+    const pad = R + 10;
+    for (const b of list) {
+      if (b.x + pad < x0 || b.x - pad > x1 || b.y + pad < y0 || b.y - pad > y1) continue;
+      g.save();
+      g.translate(b.x, b.y);
+      g.lineWidth = Math.max(2, R * 0.09);
+      if (b.popped) flat(g, b);
+      else full(g, b);
+      g.restore();
+    }
+  }
 
   function flat(g, b) {
     g.globalAlpha = 0.5;
@@ -183,14 +206,6 @@ export default function bubble(ctx) {
     for (let i = 1; i < b.hp; i++) {
       g.beginPath();
       g.arc(0, 0, R * (0.78 - i * 0.24), 0, TAU);
-      g.stroke();
-    }
-    if (hint > 0 && !wait) {
-      g.globalAlpha = Math.abs(Math.sin(hint * 5));
-      g.strokeStyle = '#E8533F';
-      g.lineWidth = 6;
-      g.beginPath();
-      g.arc(0, 0, R, 0, TAU);
       g.stroke();
     }
   }

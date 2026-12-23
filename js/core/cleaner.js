@@ -1,22 +1,23 @@
 // 「一步一步洗乾淨」類遊戲的共用流程。
 // step: { label, tool, layer, mode, r, power, loop, say, also: [{ layer, mode, power }], fx(x, y, amount) }
+import { Scene } from './scene.js';
 import { clamp } from './util.js';
 
 const ENOUGH = 0.95;
 const SETTLE = 0.5;
 
-export function createCleaner(ctx, { layers, steps, drawBase, drawTop, onStep }) {
+export function createCleaner(ctx, { layers, steps, drawBase }) {
   let i = 0;
   let settling = 0;
   let hint = 0;
   let over = false;
+  const scene = new Scene(ctx, drawBase, layers);
 
   ctx.setSteps(steps.map((s) => ({ label: s.label, icon: s.tool })));
   const enter = () => {
     ctx.setStep(i);
     ctx.say(steps[i].say);
     ctx.setProgress(0);
-    onStep?.(i);
   };
   enter();
 
@@ -66,9 +67,7 @@ export function createCleaner(ctx, { layers, steps, drawBase, drawTop, onStep })
       }
     },
     draw(g) {
-      drawBase(g);
-      for (const l of layers) l.draw(g);
-      drawTop?.(g);
+      scene.draw(g);
       if (hint > 0 && !over) steps[i].layer.drawHint(g, steps[i].mode, Math.abs(Math.sin(hint * 5)));
     },
   };

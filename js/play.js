@@ -38,11 +38,16 @@ async function start() {
   let run = 0;
   let finished = false;
   let scale = 1;
+  let narrow = false;
   let lastSay = '';
+  let lastPct = -1;
+  let lastCursor = '';
+  let broken = false;
 
   const p = { x: W / 2, y: H / 2, down: false, inside: false, touch: false, speed: 0, segs: [], id: null };
 
   function fit() {
+    narrow = canvas.clientWidth < 560;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const s = clamp((canvas.clientWidth * dpr) / W, 0.75, 2);
     if (Math.abs(s - scale) < 0.01 && canvas.width === Math.round(W * s)) return;
@@ -61,12 +66,15 @@ async function start() {
   const ctx = {
     W, H, audio, fx,
     get level() { return level; },
+    get scale() { return scale; },
     img: null,
     event,
-    brush: (r) => (canvas.clientWidth < 560 ? r * 1.35 : r),
+    brush: (r) => (narrow ? r * 1.35 : r),
     say(t) { if (t !== lastSay) { $('say').textContent = t; lastSay = t; } },
     setProgress(v) {
       const pct = Math.floor(clamp(v) * 100); // 沒做完就不能顯示 100
+      if (pct === lastPct) return;
+      lastPct = pct;
       $('progress').firstElementChild.style.transform = `scaleX(${pct / 100})`;
       $('progress').setAttribute('aria-valuenow', pct);
     },
@@ -155,11 +163,37 @@ async function start() {
       game = mod.default(ctx);
       if (params.has('debug')) window.__game = game; // 給 tests/autoplay.js 用
       $('loading').hidden = true;
+      broken = false;
+      healed(true);
     } catch (err) {
       console.error(err);
-      if (mine === run) $('loading').textContent = '載入失敗，檢查網路後按「重來」。';
+      if (mine !== run) return;
+      broken = true;
+      // 最常見的原因是網站剛更新、手上還有舊檔，重新整理一次就會拿到同一版
+      if (navigator.onLine && !healed()) {
+        location.reload();
+        return;
+      }
+      $('loading').textContent = navigator.onLine
+        ? '這一關沒有載入成功，按「重來」再試一次。'
+        : '現在沒有網路，連上之後按「重來」。';
     }
   }
+
+  // 自動重新整理只做一次，免得一直轉圈。回傳是不是已經試過；ok 表示載入成功，可以重算
+  function healed(ok = false) {
+    try {
+      const tried = sessionStorage.getItem('healed') === '1';
+      if (ok) sessionStorage.removeItem('healed');
+      else sessionStorage.setItem('healed', '1');
+      return tried;
+    } catch {
+      return true;
+    }
+  }
+
+  // 載入失敗的模組瀏覽器會記住，要重新整理才會真的再抓一次（關卡在網址裡，不會跑掉）
+  const restart = () => (broken ? location.reload() : load(level));
 
   function locate(e) {
     const r = canvas.getBoundingClientRect();
@@ -214,7 +248,8 @@ async function start() {
       fx.draw(g);
       const tool = finished ? null : game.cursor;
       const showTool = tool && (p.touch ? p.down : p.inside);
-      canvas.style.cursor = finished ? 'default' : tool ? 'none' : game.css || 'pointer';
+      const cursor = finished ? 'default' : tool ? 'none' : game.css || 'pointer';
+      if (cursor !== lastCursor) canvas.style.cursor = lastCursor = cursor;
       if (showTool && cursors.has(tool)) {
         const wob = p.down ? Math.sin(now / 28) * 2.5 : 0;
         const k = 1.15;
@@ -236,7 +271,7 @@ async function start() {
     store.mute = audio.muted;
     setMuteLabel();
   });
-  $('restart').addEventListener('click', () => load(level));
+  $('restart').addEventListener('click', restart);
   $('again').addEventListener('click', () => load(level));
   $('next').addEventListener('click', () => load((level + 1) % meta.levels.length));
   $('hint').addEventListener('click', () => {

@@ -1,6 +1,6 @@
 import { Layer } from '../js/core/layer.js';
 import { patches } from '../js/core/textures.js';
-import { clamp, ramp, TAU, W, H } from '../js/core/util.js';
+import { clamp, makeCanvas, ramp, TAU, W, H } from '../js/core/util.js';
 
 const BIG = 5000;
 
@@ -281,7 +281,23 @@ export default function peel(ctx) {
     g.restore();
   }
 
+  // 貼紙和膜的花紋不會變，先畫成一張圖，每一格直接貼（對齊實際像素，不會糊）
   function face(g, f) {
+    const s = ctx.scale;
+    if (f.sprite?.s !== s) {
+      const x = Math.floor((f.x - 4) * s);
+      const y = Math.floor((f.y - 4) * s);
+      const c = makeCanvas((f.w + 8) * s + 1, (f.h + 8) * s + 1);
+      const sg = c.getContext('2d');
+      sg.setTransform(s, 0, 0, s, -x, -y);
+      paintFace(sg, f);
+      f.sprite = { c, s, x: x / s, y: y / s };
+    }
+    const { c, x, y } = f.sprite;
+    g.drawImage(c, x, y, c.width / s, c.height / s);
+  }
+
+  function paintFace(g, f) {
     g.save();
     g.beginPath();
     g.roundRect(f.x, f.y, f.w, f.h, f.r);

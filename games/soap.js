@@ -1,4 +1,5 @@
-import { ramp, TAU, W, H } from '../js/core/util.js';
+import { Scene } from '../js/core/scene.js';
+import { TAU, W, H } from '../js/core/util.js';
 
 const FLOOR = 600;
 // c：方塊邊長；layers：幾層；knife：刀寬；hard：有硬顆粒、要切兩刀的比例
@@ -32,11 +33,15 @@ export default function soap(ctx) {
   let hint = 0;
   let sweep = false;
   let run = 0; // 這一刀不放手切下幾塊
+  const scene = new Scene(ctx, paint);
   ctx.say(hard ? '有顆粒的小塊比較硬，要切兩刀。其他的劃過去就會掉。' : '刀子從上面劃過去，切好的小方塊會自己掉下來。');
 
   function drop(i, dir = 0, force = false) {
     const c = cells[i];
     if (c.depth >= LAYERS || c.wait > 0) return false;
+    const x = X0 + (i % COLS) * C + C / 2;
+    const y = Y0 + Math.floor(i / COLS) * C + C / 2;
+    scene.mark(x - C / 2 - 2, y - C / 2 - 2, x + C / 2 + 2, y + C / 2 + 2);
     if (!force && c.hard[c.depth] && !c.hits) {
       c.hits = 1;
       c.wait = 0.3;
@@ -44,8 +49,6 @@ export default function soap(ctx) {
       return false;
     }
     c.hits = 0;
-    const x = X0 + (i % COLS) * C + C / 2;
-    const y = Y0 + Math.floor(i / COLS) * C + C / 2;
     falling.push({
       x, y, color: colors[c.depth], rot: 0,
       vx: dir * 60 + (Math.random() - 0.5) * 130, vy: -60 - Math.random() * 120,
@@ -115,27 +118,17 @@ export default function soap(ctx) {
       }
     },
     draw(g) {
-      g.drawImage(ctx.img('soap/bg.svg'), 0, 0, W, H);
-      g.fillStyle = 'rgba(18,52,59,.2)';
-      g.beginPath();
-      g.ellipse(X0 + (COLS * C) / 2, FLOOR + 6, (COLS * C) / 2 + 26, 15, 0, 0, TAU);
-      g.fill();
-      for (let i = 0; i < cells.length; i++) {
-        const { depth, hits, hard: seeds } = cells[i];
-        if (depth >= LAYERS) continue;
-        // 愈裡面的層愈小愈暗，看得出深度
-        const inset = Math.min(depth * 1.8, C * 0.13);
-        const x = X0 + (i % COLS) * C + inset;
-        const y = Y0 + Math.floor(i / COLS) * C + inset;
-        cube(g, x, y, C - inset * 2, colors[depth], depth * 0.05);
-        if (seeds[depth]) seed(g, x, y, C - inset * 2, hits);
-        if (hint > 0) {
-          g.globalAlpha = Math.abs(Math.sin(hint * 5)) * 0.7;
-          g.strokeStyle = '#F2789F';
-          g.lineWidth = 5;
-          g.strokeRect(x + 4, y + 4, C - inset * 2 - 8, C - inset * 2 - 8);
-          g.globalAlpha = 1;
+      scene.draw(g);
+      if (hint > 0) {
+        g.globalAlpha = Math.abs(Math.sin(hint * 5)) * 0.7;
+        g.strokeStyle = '#F2789F';
+        g.lineWidth = 5;
+        for (let i = 0; i < cells.length; i++) {
+          if (cells[i].depth >= LAYERS) continue;
+          const [x, y, s] = place(i);
+          g.strokeRect(x + 4, y + 4, s - 8, s - 8);
         }
+        g.globalAlpha = 1;
       }
       for (const f of falling) {
         g.save();
@@ -147,6 +140,28 @@ export default function soap(ctx) {
       }
     },
   };
+
+  // 愈裡面的層愈小愈暗，看得出深度
+  function place(i) {
+    const inset = Math.min(cells[i].depth * 1.8, C * 0.13);
+    return [X0 + (i % COLS) * C + inset, Y0 + Math.floor(i / COLS) * C + inset, C - inset * 2];
+  }
+
+  function paint(g, [x0, y0, x1, y1]) {
+    g.drawImage(ctx.img('soap/bg.svg'), 0, 0, W, H);
+    g.fillStyle = 'rgba(18,52,59,.2)';
+    g.beginPath();
+    g.ellipse(X0 + (COLS * C) / 2, FLOOR + 6, (COLS * C) / 2 + 26, 15, 0, 0, TAU);
+    g.fill();
+    for (let i = 0; i < cells.length; i++) {
+      const { depth, hits, hard: seeds } = cells[i];
+      if (depth >= LAYERS) continue;
+      const [x, y, s] = place(i);
+      if (x + s + 2 < x0 || x - 2 > x1 || y + s + 2 < y0 || y - 2 > y1) continue;
+      cube(g, x, y, s, colors[depth], depth * 0.05);
+      if (seeds[depth]) seed(g, x, y, s, hits);
+    }
+  }
 
   // 硬顆粒；切過第一刀會出現裂痕
   function seed(g, x, y, s, cracked) {

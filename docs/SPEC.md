@@ -55,6 +55,8 @@
 - `games/registry.js` 唯一的遊戲清單與分類定義，大廳完全由它產生
 - `games/<id>.js` 一款遊戲一個檔
 - `games/badges.js`、`badges.html` 成就清單與成就頁
+- `tools/stamp.mjs` 幫 JS、CSS 加版本號，避免更新後新舊檔案混用
+- `js/core/scene.js` 底圖，只重畫有變動的範圍；新遊戲畫面元素多的話要用它
 - `js/core/` 髒污圖層、清潔流程、音效、粒子、存檔、成就
 - `assets/` SVG 美術（規範見 `ART.md`）
 

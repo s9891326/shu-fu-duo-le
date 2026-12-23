@@ -6,6 +6,12 @@ export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const easeOut = (t) => 1 - (1 - t) ** 3;
 
+// 兩個範圍 [x0, y0, x1, y1] 合成一個；沒有的用 null
+export const union = (a, b) => {
+  if (!a || !b) return a || b;
+  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+};
+
 export function rng(seed) {
   let a = seed >>> 0;
   const next = () => {

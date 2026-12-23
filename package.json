@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/registry.test.js",
+    "test": "node tests/registry.test.js && node tools/stamp.mjs --check",
+    "stamp": "node tools/stamp.mjs",
     "play-all": "node tests/play-all.mjs",
     "start": "npx --yes http-server . -p 8137 -c-1"
   }

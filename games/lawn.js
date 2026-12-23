@@ -1,6 +1,7 @@
 import { Layer } from '../js/core/layer.js';
+import { Scene } from '../js/core/scene.js';
 import { grass, weeds } from '../js/core/textures.js';
-import { clamp, makeCanvas, ramp, rampInt, W, H } from '../js/core/util.js';
+import { clamp, makeCanvas, ramp, rampInt, union, W, H } from '../js/core/util.js';
 
 const ENOUGH = 0.95;
 // 第 4 關起有雜草叢要多割幾次；割草機愈來愈窄，院子愈來愈複雜
@@ -33,6 +34,28 @@ export default function lawn(ctx) {
   cg.lineCap = 'butt';
   const shown = makeCanvas(W, H);
   const sg = shown.getContext('2d');
+  const stripes = {
+    box: null,
+    // 只把剛推過的那一段裁進草地範圍
+    flush() {
+      const { box } = this;
+      if (!box) return null;
+      const [x0, y0, x1, y1] = box.map((v, i) => (i < 2 ? Math.floor(v) : Math.ceil(v)));
+      sg.save();
+      sg.beginPath();
+      sg.rect(x0, y0, x1 - x0, y1 - y0);
+      sg.clip();
+      sg.clearRect(x0, y0, x1 - x0, y1 - y0);
+      sg.drawImage(cut, 0, 0);
+      sg.globalCompositeOperation = 'destination-in';
+      sg.drawImage(area, 0, 0, W, H);
+      sg.restore();
+      this.box = null;
+      return [x0, y0, x1, y1];
+    },
+    draw(g) { g.drawImage(shown, 0, 0); },
+  };
+  const scene = new Scene(ctx, (g) => g.drawImage(ctx.img(`lawn/bg-${ART[lv]}.svg`), 0, 0, W, H), [stripes, ...layers]);
 
   const mower = { x: 480, y: 360, a: 0 };
   let trail = null;
@@ -54,10 +77,7 @@ export default function lawn(ctx) {
     cg.beginPath();
     cg.arc(x1, y1, b * 0.87, 0, 7);
     cg.fill();
-    sg.globalCompositeOperation = 'copy';
-    sg.drawImage(cut, 0, 0);
-    sg.globalCompositeOperation = 'destination-in';
-    sg.drawImage(area, 0, 0, W, H);
+    stripes.box = union(stripes.box, [Math.min(x0, x1) - b, Math.min(y0, y1) - b, Math.max(x0, x1) + b, Math.max(y0, y1) + b]);
   }
 
   return {
@@ -111,9 +131,7 @@ export default function lawn(ctx) {
       if (ok) settle = 0.5;
     },
     draw(g) {
-      g.drawImage(ctx.img(`lawn/bg-${ART[lv]}.svg`), 0, 0, W, H);
-      g.drawImage(shown, 0, 0);
-      for (const l of layers) l.draw(g);
+      scene.draw(g);
       if (hint > 0 && !over) for (const l of layers) l.drawHint(g, 'erase', Math.abs(Math.sin(hint * 5)));
       g.save();
       g.translate(mower.x, mower.y);

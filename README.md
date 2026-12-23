@@ -39,6 +39,14 @@ npm start
 
 一步一步洗乾淨的遊戲，可以直接用 `js/core/cleaner.js`，參考 `games/patio.js`。
 
+## 推上去之前
+
+```
+npm run stamp
+```
+
+改過 `js/`、`games/`、`css/` 就要執行。它會把每個檔案的內容雜湊寫進 HTML，玩家的瀏覽器才不會把新舊檔案混在一起用（混用時新關卡會打不開）。忘記執行的話 `npm test` 會擋下來。
+
 ## 測試
 
 ```
