@@ -270,3 +270,44 @@
 
 - `merge/m-11.svg` 榴槤、`merge/m-12.svg` 波羅蜜：規格與 `merge/m-1`～`m-10` 完全相同，有可愛的臉，輪廓接近圓形（刺要短），顏色要和西瓜、鳳梨、哈密瓜分得開。
 - `thumbs/spot.svg` 重畫：兩張並排的小鎮地圖（道路、房子、樹），一處用紅圈圈起來，加一支放大鏡。
+
+## 第九批（十款新遊戲，2026-12-23）
+
+風格同上。沒寫「滿版」的都是透明底、置中、四周留 2～4px、不畫落地陰影。背景的中央要安靜、低對比。
+
+### U 組（菜園求生、貓咪守蛋糕、全部縮圖）
+
+- `survive/bg.svg`：480×480 滿版，俯視的傍晚菜園草地，低對比，上下左右都可無縫連接（靠邊 30px 內只放素色草地）。
+- `survive/hero.svg`：80×80 頭戴小鍋子的小雞，正面微俯視、臉朝右。
+- `survive/foe-1.svg`～`foe-4.svg`：70×70 害蟲，臉朝右：1 綠毛毛蟲、2 紅瓢蟲（跑得快）、3 紫色大甲蟲（硬殼）、4 橘色蚱蜢。`survive/boss.svg`：160×160 戴皇冠的獨角仙，臉朝右。
+- `survive/w-egg.svg`、`w-spatula.svg`、`w-bolt.svg`、`w-garlic.svg`、`w-corn.svg`、`p-shoe.svg`、`p-heart.svg`、`p-magnet.svg`：80×80 道具圖示：雞蛋、鍋鏟（直立、鏟面朝上）、閃電、大蒜、玉米、球鞋、愛心、磁鐵。
+- `defend/bg.svg`：960×720 滿版，俯視的野餐草地，素淨低對比，不要畫路（程式會畫）。
+- `defend/cat-1.svg`～`cat-4.svg`：90×90 坐著的貓，正面微俯視：1 橘貓抱毛線球、2 胖胖的三花貓抱罐頭、3 暹羅貓抱牛奶瓶、4 黑貓拿彈弓。
+- `defend/mouse-1.svg`～`mouse-3.svg`：70×60 側面朝右的老鼠：1 灰老鼠、2 瘦小白老鼠（跑得快）、3 戴鍋蓋的胖棕鼠。`defend/king.svg`：120×110 側面朝右、戴皇冠披風的鼠王。
+- `defend/cake.svg`：120×120 草莓鮮奶油蛋糕。
+- 縮圖 `thumbs/<id>.svg`（400×300 滿版不透明，不可有文字）：
+  `survive` 小雞被一圈害蟲包圍、鍋鏟和雞蛋飛出去；`defend` 貓咪守在彎路旁丟毛線球、老鼠跑向蛋糕；`coaster` 手繪的彎曲線條上有一台小台車衝下來、旁邊有星星和旗子；`halve` 一片吐司被虛線剛好切成兩半；`mixer` 三管顏料擠進調色盤、中間混出新顏色；`alchemy` 水滴和火焰靠近、迸出一團蒸氣；`tofu` 一碗豆花加粉圓花生、冒著熱氣；`cymbal` 兩片金色銅鈸相撞、迸出星星；`potato` 竹籤上一長串螺旋薯塔；`crush` 一顆裂開的彩色脆皮愛心、碎片飛起來。
+
+### V 組（萬物合成圖示）
+
+`alchemy/<名稱>.svg`：80×80 透明底，每個一個大而簡單的圖案，粗輪廓（4px），縮到 44px 仍一眼看得懂，單檔 2KB 以內：
+`water` 水滴、`fire` 火焰、`earth` 土堆、`air` 空氣（淡藍色漩渦圈）、`steam` 蒸氣、`mud` 泥巴、`lava` 岩漿、`sea` 海浪、`wind` 風（三條流動的線）、`mountain` 山、`stone` 石頭、`metal` 鐵塊、`salt` 鹽罐、`cloud` 雲、`rain` 雨雲、`grass` 草、`lightning` 閃電、`brick` 磚頭、`house` 房子、`tree` 樹、`sand` 沙堆、`glass` 玻璃窗、`life` 發芽的發光種子、`animal` 腳印、`fish` 魚、`bird` 鳥、`egg` 蛋、`pig` 豬臉、`cow` 牛臉、`human` 人的半身、`milk` 牛奶瓶、`rice` 稻穗、`wheat` 小麥束、`flour` 麵粉袋、`dough` 麵團、`bread` 吐司麵包、`cake` 切片蛋糕、`tea` 茶葉、`milktea` 奶茶杯（無珍珠）、`potato` 地瓜、`pearl` 一堆黑粉圓、`bubbletea` 珍珠奶茶、`bowl` 一碗白飯、`friedrice` 一盤炒飯、`sausage` 烤香腸、`sushi` 握壽司、`bean` 黃豆、`tofu` 白豆腐、`stinky` 炸臭豆腐配泡菜、`noodles` 一把麵條、`beefnoodle` 牛肉麵、`engine` 引擎齒輪、`scooter` 機車、`rocket` 火箭、`moon` 月亮、`bulb` 燈泡、`computer` 電腦、`robot` 機器人、`market` 夜市攤位與燈籠、`tower` 竹節造型摩天大樓、`snow` 雪花、`ice` 冰塊、`shavedice` 剉冰、`rainbow` 彩虹、`paper` 紙、`lantern` 天燈。
+
+另外 `alchemy/bg.svg`：960×720 滿版，煉金小屋的木桌俯視，深色暖木頭，低對比，裝飾只在最外圈 30px。
+
+### W 組（其他場景）
+
+- `tofu/bg.svg`：960×720 滿版，傍晚的豆花攤。y 0–330 是攤位前的街景與棚子（中央素淨，客人站在這裡），y 330–720 是乾淨的木頭檯面。
+- `tofu/bowl.svg`：200×130 空的白瓷藍邊碗，微俯視，碗口橢圓中心 (100,42)、rx 88、ry 32。
+- `tofu/t-1.svg`～`t-8.svg`：120×120 微俯視的圓形不鏽鋼配料盆，裝滿：1 粉圓（黑）、2 花生（淺棕）、3 紅豆、4 綠豆、5 芋圓（紫）、6 地瓜圓（橘黃）、7 仙草（黑色方塊）、8 薏仁（白）。顏色要好分辨。
+- `tofu/ladle.svg`：120×120 裝著薑糖水的琥珀色小壺。
+- `cymbal/bg.svg`：960×720 滿版，音樂廳舞台：紅布幕、木地板。中央 x 100–860、y 140–560 素淨。
+- `cymbal/left.svg`、`cymbal/right.svg`：170×220 側面的金色銅鈸，各有一隻手套握著；left 的敲擊面朝右，right 朝左。
+- `cymbal/conductor.svg`、`cymbal/angry.svg`：160×200 企鵝指揮家半身，舉著指揮棒：微笑、氣到臉紅。
+- `cymbal/player-1.svg`～`player-3.svg`：120×120 動物演奏家：小提琴貓、小號狗、大鼓熊。
+- `potato/bg.svg`：960×720 滿版，夜市攤位，中央 x 60–900、y 180–560 素淨，低對比。
+- `potato/potato.svg`：260×170 橫放的帶皮馬鈴薯。`potato/knife.svg`：120×160 刀片朝下的切片刀，刀尖在 (60,156)。
+- `coaster/bg.svg`：960×720 滿版，米色方格筆記本紙，格線很淡，角落有小塗鴉。`coaster/cart.svg`：70×50 側面朝右的紅色小台車，載一隻小雞，輪子底部 y 48。`coaster/flag.svg`：60×90 終點旗，旗桿底部 (14,88)。`coaster/star.svg`：50×50 黃星星。
+- `halve/bg.svg`：960×720 滿版，俯視的砧板占 x 110–850、y 70–650，外圍是廚房桌布。
+- `mixer/bg.svg`：960×720 滿版，畫室桌面，中央 x 60–900、y 40–690 素淨。`mixer/tube-1.svg`～`tube-5.svg`：100×130 直立、管口朝上的顏料管，管身大色塊：1 紅 `#E03A2F`、2 黃 `#FFD21F`、3 藍 `#1F63C8`、4 白 `#FFFFFF`、5 黑 `#26272B`。
+- `crush/bg.svg`：960×720 滿版，柔和粉嫩的桌墊，中央 x 130–830、y 40–680 素淨。

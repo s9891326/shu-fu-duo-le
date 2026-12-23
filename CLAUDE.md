@@ -63,4 +63,4 @@ node tests/play-all.mjs free                 # 全部無限模式；單一款用
 - 環境變數：`JOBS` 同時幾個、`SHOTS` 截圖資料夾、`LIMIT` 一關最多玩幾秒。全部跑很久，平常只跑改到的，並分批同時跑。
 - 印出的秒數是電腦玩的時間，只能用來比較關卡之間的差距，不代表真人的難度。
 - 畫面有改就看截圖，也要看手機寬度（375px）。
-- 停車場和推箱子的題目用 `tools/parking-gen.mjs`、`tools/sokoban-gen.mjs` 產生。
+- 停車場和推箱子的題目用 `tools/parking-gen.mjs`、`tools/sokoban-gen.mjs` 產生，畫線溜滑車的關卡用 `tools/coaster-gen.mjs`。
