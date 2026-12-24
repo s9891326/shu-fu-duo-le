@@ -26,7 +26,7 @@ export default function baseball(ctx) {
   let mark = null;
   let chain = 0;
   const hard = () => (free ? Math.min(20, runs * 0.6) : lv);
-  ctx.say(`把圈圈移到球要來的地方，球進圈的瞬間點一下揮棒。${free ? '三次沒打出全壘打就結束。' : `${total} 顆球要打 ${goal} 支全壘打。`}`);
+  ctx.say(`把圈圈移到球要來的地方，球進圈的瞬間${ctx.narrow ? '放開手指' : '點一下'}揮棒。${free ? '三次沒打出全壘打就結束。' : `${total} 顆球要打 ${goal} 支全壘打。`}`);
   function wind() {
     const h = hard();
     const list = ['fast', ...(h > 0 ? ['slow'] : []), ...(h > 2 ? ['curve'] : []), ...(h > 4 ? ['sink'] : [])];

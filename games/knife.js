@@ -3,7 +3,7 @@ import { Floats, hearts, plate, shadow } from '../js/core/hud.js';
 import { ramp, rampInt, TAU, W, H } from '../js/core/util.js';
 
 const [CX, CY, R] = [480, 262, 138];
-const NEAR = 0.17; // 兩把刀至少要差多少角度
+const NEAR = 0.16; // 兩把刀至少要差多少角度
 export const needs = () => ({ assets: ['knife/bg.svg', 'knife/knife.svg'] });
 
 export default function knife(ctx) {
@@ -31,7 +31,7 @@ export default function knife(ctx) {
   function next() {
     const h = hard();
     left = Math.min(9, Math.round(5 + h * 0.36 + r.range(0, 1.6)));
-    const v = ramp(Math.min(9, h), 2, 3.1) + Math.max(0, h - 9) * 0.2;
+    const v = ramp(Math.min(9, h), 2, 2.8) + Math.max(0, h - 9) * 0.2;
     plan = { v: v * r.pick([1, -1]), wave: h > 1 ? r.range(0.2, Math.min(1.1, h * 0.14)) : 0, f: r.range(0.7, 1.5), flip: h > 4 && r() < 0.55, k: r.range(0, 6) };
     stuck = [];
     const pre = Math.min(3, Math.round(r.range(0, h * 0.36)));
