@@ -112,4 +112,9 @@ export const BADGES = [
   moment('onbeat', '人體節拍器', '敲鈸手連續二十次完美', 'cymbal/conductor.svg'),
   moment('unbroken', '一刀到底', '螺旋薯塔一次都沒斷就過關', 'potato/potato.svg'),
   moment('handful', '一把捏碎', '脆皮捏捏按一下碎掉八片以上', 'thumbs/crush.svg'),
+  moment('unscathed', '連衣角都沒碰到', '塗鴉劍豪沒被打到就贏一位', 'sword/hero.svg'),
+  moment('nograin', '粒粒皆辛苦', '鍋氣炒飯一粒都沒掉就起鍋', 'wok/i-egg.svg'),
+  moment('teaser', '氣死客人', '土耳其冰淇淋連續逗到十次', 'icecream/cone.svg'),
+  moment('surefoot', '四平八穩', '小馬噠噠跑一次都沒跌倒就到終點', 'thumbs/pony.svg'),
+  moment('loud', '一吠驚人', '吉娃娃出巡一聲嚇到四個人', 'dog/bark.svg'),
 ];
