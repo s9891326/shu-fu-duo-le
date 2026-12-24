@@ -37,6 +37,7 @@ function snake(x0, y0, x1, y1, gap, speed, hold = 0) {
 const AREAS = {
   teeth: [130, 180, 830, 550, 24, 40], car: [80, 195, 880, 610, 40, 40], patio: [80, 60, 880, 660, 46, 40],
   rug: [130, 90, 830, 630, 44, 40], lawn: [5, 10, 955, 715, 60, 40, 10], bubble: [30, 25, 930, 700, 30, 40],
+  scratch: [80, 60, 880, 670, 30, 36], window: [50, 40, 910, 670, 44, 40],
   attic: [20, 20, 940, 700, 44, 40], soap: [190, 150, 770, 600, 44, 34], glue: [150, 60, 810, 680, 40, 36],
 };
 const tap = async (x, y) => { send('pointerdown', x, y); await tick(); send('pointerup', x, y); await tick(); };
