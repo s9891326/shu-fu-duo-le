@@ -50,5 +50,9 @@ assert.deepEqual(won({ passed: { soap: ten }, events: ['slip'] }), ['first', 'te
 assert.equal(won({ passed: Object.fromEntries(GAMES.map((g) => [g.id, ten])), events: BADGES.map((b) => b.id), record }).length, BADGES.length, '全破之後要拿得到每一枚');
 // 每個「特別時刻」都真的有程式會觸發
 const code = [...readdirSync(new URL('games', root)).filter((f) => f !== 'badges.js').map((f) => `games/${f}`), 'js/play.js', 'js/lobby.js'].map((f) => readFileSync(new URL(f, root), 'utf8')).join('');
+// 音效和粒子的名字打錯，遊戲會在玩到一半停住
+const { Audio: Sound } = await import('../js/core/audio.js').then((m) => ({ Audio: Object.values(m).find((v) => typeof v === 'function') }));
+const { Fx } = await import('../js/core/fx.js').then((m) => ({ Fx: Object.values(m).find((v) => typeof v === 'function') }));
+for (const [, kind, name] of code.matchAll(/ctx\.(audio|fx)\.(\w+)/g)) assert.equal(typeof (kind === 'audio' ? Sound : Fx).prototype[name], 'function', `ctx.${kind}.${name} 不存在`);
 for (const b of BADGES.filter((x) => x.group === '特別時刻')) assert.match(code, new RegExp(`(event|happen)\\('${b.id}'\\)`), `沒有地方觸發 ${b.id}`);
 console.log(`通過：${GAMES.length} 款遊戲、${BADGES.length} 枚成就、${CATEGORIES.length} 個分類`);

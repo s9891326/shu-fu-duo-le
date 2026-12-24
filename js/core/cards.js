@@ -94,6 +94,8 @@ export function solo(ctx, R, { words, win, limit = 6000 }) {
   for (let k = 0; k < 80 && !plan; k++) { s = R.deal(r); plan = seek(s, R, limit); }
   const past = [];
   const at = new Map(); // 每張牌現在畫在哪
+  const key = R.key || ((c) => c % 100); // 用兩副牌的時候，重複的牌要分得開
+  const face = R.face || ((c) => c);
   let over = false;
   let hold = null;
   let tip = null;
@@ -150,7 +152,7 @@ export function solo(ctx, R, { words, win, limit = 6000 }) {
     update(dt) {
       s.piles.forEach((q, k) => q.forEach((c, i) => {
         const [x, y] = R.spot(s, k, i);
-        const o = at.get(c % 100) || at.set(c % 100, [480, 760]).get(c % 100);
+        const o = at.get(key(c)) || at.set(key(c), [480, 760]).get(key(c));
         o[0] += (x - o[0]) * Math.min(1, dt * 16);
         o[1] += (y - o[1]) * Math.min(1, dt * 16);
       }));
@@ -172,9 +174,9 @@ export function solo(ctx, R, { words, win, limit = 6000 }) {
         const held = hold && hold.k === k && i >= hold.i && (hold.dx || hold.dy);
         const lit = tip && tip.from === k && (i >= q.length - tip.n || (tip.from === R.stock && i === q.length - 1));
         const goal = tip && tip.to === k && i === q.length - 1 && tip.from !== R.stock;
-        const [x, y] = at.get(c % 100) || R.spot(s, k, i);
+        const [x, y] = at.get(key(c)) || R.spot(s, k, i);
         const [tx, ty] = R.spot(s, k, i);
-        const job = () => card(g, c, x + (held ? hold.dx : 0), y + (held ? hold.dy : 0), R.w, { glow: lit ? '#FFCF33' : goal ? '#F2789F' : null });
+        const job = () => card(g, face(c), x + (held ? hold.dx : 0), y + (held ? hold.dy : 0), R.w, { glow: lit ? '#FFCF33' : goal ? '#F2789F' : null });
         if (held || Math.abs(x - tx) + Math.abs(y - ty) > 6) late.push(job); else job();
       }));
       late.forEach((f) => f());

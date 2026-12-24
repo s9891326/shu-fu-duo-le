@@ -3,7 +3,7 @@
 //   node tests/play-all.mjs teeth car:3     指定遊戲或關卡（car:3:50 停在一半，方便截圖）
 //   node tests/play-all.mjs free merge:free 全部無限模式、指定一款的無限模式
 // 時鐘是模擬的 60fps，會用最快速度跑；印出的秒數是「遊戲時間」，可以用來比較難度。
-// 環境變數：CHROME（執行檔位置）、JOBS（同時幾個，預設 4）、SHOTS（截圖資料夾）、LIMIT（一關最多玩幾秒，預設 900）
+// 環境變數：CHROME（執行檔位置）、JOBS（同時幾個，預設 4）、SHOTS（截圖資料夾）、LIMIT（一關最多玩幾秒，預設 900）、PHONE=1（用 375×667 的手機畫面）
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -78,7 +78,7 @@ async function browser() {
   };
   await send('Page.enable');
   await send('Runtime.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1100, height: 1060, deviceScaleFactor: 1, mobile: false });
+  await send('Emulation.setDeviceMetricsOverride', process.env.PHONE ? { width: 375, height: 667, deviceScaleFactor: 2, mobile: true } : { width: 1100, height: 1060, deviceScaleFactor: 1, mobile: false });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK });
   return { send, run, errors, close() { ws.close(); child.kill(); } };
 }
@@ -108,7 +108,7 @@ async function worker() {
       const { data } = await b.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
       writeFileSync(join(shots, `${job.id}-${job.lv}${job.until ? '-mid' : ''}.jpg`), Buffer.from(data, 'base64'));
     }
-    if (job.until) continue;
+    if (job.until) { if (b.errors.length) { bad++; console.log('出錯', job.id, job.lv, ...b.errors); } continue; }
     // 會輸的遊戲有運氣成分，輸了可以再試兩次；程式出錯就不行
     if (out?.passed === false && !b.errors.length && job.tries < 3) { jobs.push(job); continue; }
     if (job.lv === 'free') console.log(job.id.padEnd(9), '無限模式', `${out?.seconds} 秒`, out?.best, out?.say);
