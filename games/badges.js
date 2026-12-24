@@ -122,4 +122,9 @@ export const BADGES = [
   moment('doorman', '鐵面管理員', '最後一部電梯連續五站沒出錯', 'lift/m-1.svg'),
   moment('onepeel', '兩公尺蘋果皮', '一顆蘋果削出兩公尺不斷的皮', 'thumbs/apple.svg'),
   moment('twin', '真假難辨', '捏陶工房捏到 98% 以上像', 'pottery/i-shape.svg'),
+  moment('smooth', '一點蛋白都沒少', '剝茶葉蛋整關都沒扯破', 'teaegg/egg.svg'),
+  moment('sweep', '一把推光', '貼保護貼一次推出三顆氣泡', 'film/card.svg'),
+  moment('dentist', '牙醫流淚', '牙膏塔疊到六十公分還很直', 'paste/brush.svg'),
+  moment('poker', '撲克臉', '開會忍笑連續應付老闆五次', 'laugh/me-3.svg'),
+  moment('bodyguard', '部長毫髮無傷', '部長衝下山，部長一次都沒撞到就到公司', 'chair/boss.svg'),
 ];
