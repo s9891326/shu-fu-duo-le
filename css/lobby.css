@@ -86,6 +86,7 @@
 .search label { font: 19px var(--display); background: var(--tile); }
 .search input {
   flex: 1;
+  min-width: 0;
   max-width: 380px;
   min-height: 46px;
   padding: 6px 14px;
@@ -95,6 +96,17 @@
   border: 3px solid var(--ink);
   border-radius: 10px;
 }
+.to-hall {
+  flex: none;
+  margin-left: auto;
+  padding: 7px 14px;
+  font-size: 19px;
+  text-decoration: none;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+.to-hall:hover { background: #FFF3D1; }
 .search input::placeholder { color: #5E7A80; }
 
 .group { margin-bottom: 28px; padding: 18px 18px 22px; background: #fff; border: 3px solid var(--ink); border-radius: 10px; }
